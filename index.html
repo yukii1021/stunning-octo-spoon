@@ -5944,132 +5944,113 @@ function chemEncHTML(kind){
 </script>
 
 <style id="t1900-style">
-#t1900-view{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#1c1917;min-height:100vh}
-:root{--t9:#f97316;--t9bg:#1c1917;--t9card:#292524}
+#t1900-view{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#141110;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.t9-wrap{max-width:560px;margin:0 auto;padding:0 0 60px;min-height:100vh}
+/* ---- hero ---- */
 .t9-hero{margin:0 0 10px;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;background:linear-gradient(135deg,#ea580c,#f97316 55%,#fb923c);color:#fff;box-shadow:0 6px 18px rgba(249,115,22,.35);border:none}
 .t9-hero:active{transform:scale(.985)}
 .t9-logo{font-size:21px;font-weight:900;letter-spacing:.5px;line-height:1.1}
 .t9-logo span{font-weight:300;opacity:.92}
 .t9-hero .sub{font-size:12px;opacity:.9;margin-top:3px}
-.t9-wrap{max-width:560px;margin:0 auto;padding:0 0 90px}
-.t9-top{display:flex;align-items:center;gap:10px;padding:14px 16px 6px}
+/* ---- top bar ---- */
+.t9-top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
 .t9-back{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:19px}
 .t9-brand{font-size:19px;font-weight:900;color:#fff;letter-spacing:.5px}
 .t9-brand em{font-style:normal;font-weight:300;opacity:.9}
-.t9-meta{margin-left:auto;font-size:12px;color:rgba(255,255,255,.75)}
-.t9-seccard{margin:10px 16px 0;border-radius:16px;padding:18px 18px 16px;background:var(--t9card);border:1px solid rgba(255,255,255,.08);color:#fff}
-.t9-seccard h3{margin:4px 0 0;font-size:17px}
+/* ---- section screen ---- */
+.t9-seccard{margin:10px 16px 0;border-radius:16px;padding:20px 18px;background:#292524;border:1px solid rgba(255,255,255,.08);color:#fff}
 .t9-seccard .n{color:#fb923c;font-weight:800;font-size:12px;letter-spacing:1.5px}
-.t9-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:14px 0 8px}
-.t9-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#fb923c,#f97316)}
-.t9-stat{display:flex;gap:8px;margin-top:12px}
-.t9-stat div{flex:1;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 4px;text-align:center}
-.t9-stat b{display:block;font-size:17px}
-.t9-stat span{font-size:10.5px;opacity:.7}
-.t9-cta{display:block;width:100%;margin-top:12px;min-height:50px;border-radius:13px;border:none;background:#f97316;color:#fff;font-size:15px;font-weight:800}
-.t9-cta.ghost{background:rgba(255,255,255,.08);font-weight:600}
-.t9-list{margin:14px 16px 0;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.08)}
-.t9-row{display:flex;align-items:baseline;gap:10px;padding:11px 14px;border-bottom:1px solid rgba(255,255,255,.06);color:#fff;cursor:pointer}
-.t9-row:last-child{border-bottom:none}
-.t9-row .w{font-size:15px;font-weight:700}
-.t9-row .m{font-size:12.5px;color:rgba(255,255,255,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
-.t9-row .b{flex:none;font-size:10px;font-weight:800;border-radius:99px;padding:2px 8px}
-.t9-b0{background:rgba(255,255,255,.1);color:rgba(255,255,255,.6)}
-.t9-b2{background:#9a3412;color:#fed7aa}
-.t9-b3{background:#f97316;color:#fff}
-.t9-cardzone{padding:26px 20px 0}
-.t9-flip{border-radius:22px;background:var(--t9card);border:1px solid rgba(255,255,255,.09);min-height:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;user-select:none;-webkit-user-select:none}
-.t9-flip .en{font-size:34px;font-weight:900;color:#fff;letter-spacing:.3px}
-.t9-flip .en.small{font-size:27px}
-.t9-flip .hint{margin-top:14px;font-size:12px;color:rgba(255,255,255,.45)}
-.t9-flip .ja{font-size:17px;color:#fdba74;font-weight:700;line-height:1.65}
-.t9-flip .no{font-size:11px;color:rgba(255,255,255,.35);letter-spacing:2px;margin-bottom:12px}
-.t9-prog{display:flex;gap:5px;margin:16px 0 0}
-.t9-prog i{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.14)}
-.t9-prog i.done{background:#f97316}
-.t9-judge{display:flex;gap:10px;margin-top:18px}
-.t9-judge button{flex:1;min-height:52px;border-radius:14px;font-size:15px;font-weight:800;border:none}
-.t9-again{background:rgba(255,255,255,.09);color:rgba(255,255,255,.85)}
-.t9-ok{background:#f97316;color:#fff}
-.t9-done{padding:40px 20px;text-align:center;color:#fff}
-.t9-done b{font-size:22px;display:block}
-.t9-done .d{color:rgba(255,255,255,.6);font-size:13px;margin-top:8px}
+.t9-seccard h3{margin:6px 0 0;font-size:18px}
+.t9-seccard .d{font-size:12.5px;color:rgba(255,255,255,.6);margin-top:6px;line-height:1.6}
+.t9-mini{display:flex;gap:8px;margin-top:14px}
+.t9-mini div{flex:1;background:rgba(255,255,255,.06);border-radius:10px;padding:9px 4px;text-align:center}
+.t9-mini b{display:block;font-size:17px}
+.t9-mini span{font-size:10.5px;opacity:.7}
+.t9-cta{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:13px;border:none;background:#f97316;color:#fff;font-size:15px;font-weight:800}
+/* ---- book page replica ---- */
+.t9-stage{perspective:1500px;margin:6px 12px 0}
+.t9-page{transform-origin:left center;background:#f8f3e4;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);overflow:hidden}
+.t9-page.anim-out-l{animation:t9outL .26s ease-in forwards}
+.t9-page.anim-out-r{animation:t9outR .26s ease-in forwards;transform-origin:right center}
+.t9-page.anim-in-l{animation:t9inL .3s ease-out}
+.t9-page.anim-in-r{animation:t9inR .3s ease-out;transform-origin:right center}
+@keyframes t9outL{from{transform:rotateY(0)}to{transform:rotateY(-95deg);opacity:.35}}
+@keyframes t9outR{from{transform:rotateY(0)}to{transform:rotateY(95deg);opacity:.35}}
+@keyframes t9inL{from{transform:rotateY(88deg)}to{transform:rotateY(0)}}
+@keyframes t9inR{from{transform:rotateY(-88deg)}to{transform:rotateY(0)}}
+.t9-ph{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#8a7f66;border-bottom:1.5px solid #c9bb9b;padding:11px 15px 7px;letter-spacing:.3px}
+.t9-ph b{color:#6b5c3d;font-weight:800}
+.t9-entry{padding:9px 16px;border-bottom:1px dotted #d6c9a8}
+.t9-entry:last-child{border-bottom:none}
+.t9-entry .w{font-weight:800;font-size:17px;color:#221f18;font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px}
+.t9-entry .p{font-size:11px;color:#a0522d;margin-left:7px;font-family:inherit}
+.t9-entry .m{font-size:13px;color:#3d3628;margin-top:2px;line-height:1.55}
+.t9-pf{text-align:center;font-size:11px;color:#8a7f66;padding:9px 0 13px;border-top:1px solid #dcd0b2;margin-top:2px}
+.t9-nav{display:flex;gap:10px;padding:12px 16px 30px}
+.t9-nav button{flex:1;min-height:48px;border-radius:13px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:15px;font-weight:700}
+.t9-nav button:disabled{opacity:.3}
+.t9-pind{text-align:center;color:rgba(255,255,255,.55);font-size:12px;padding-bottom:10px}
 </style>
-<div class="deck" id="t1900-view" style="background:#1c1917">
-  <div class="t9-wrap" id="t9-body"></div>
-</div>
+<div class="deck" id="t1900-view" style="background:#141110"><div class="t9-wrap" id="t9-body"></div></div>
 <script>
-/* ===== TARGET1900 module ===== */
-const T9_STORE='studytime.t1900', T9_PER=10;
-const T9_WORDS=[{"en":"assure","ja":["に自信を持って言う","を保証する"]},{"en":"precede","ja":["に先行する","に優先する"]},{"en":"revive","ja":["を復活させる","復活する"]},{"en":"compel","ja":["に強いる"]},{"en":"blossom","ja":["花が咲く","発展する","(果樹の)花","開花(期)"]},{"en":"terrify","ja":["を怖がらせる","を脅かす"]},{"en":"violate","ja":["(法律・規則などに)違反する","を侵害する"]},{"en":"compute","ja":["(を)計算する","コンピューターを使う"]},{"en":"assemble","ja":["を集める","を組み立てる","集まる"]},{"en":"worsen","ja":["を悪化させる","悪化する"]},{"en":"flip","ja":["を(ぱっと)裏返す","を軽くはじく"]},{"en":"rub","ja":["(を)こする","(〜に)を塗る"]},{"en":"descend","ja":["(を)降りる","受け継がれる"]},{"en":"compensate","ja":["補償する","に償う"]},{"en":"comprise","ja":["から成る","を構成する"]},{"en":"prevail","ja":["普及している","支配的である","(〜に)打ち勝つ"]},{"en":"utilize","ja":["を利用する"]},{"en":"assert","ja":["を主張する"]},{"en":"strain","ja":["に負担をかける","を緊張させる","を漉す"]},{"en":"strive","ja":["努力する","争う"]},{"en":"dare","ja":["あえて［思い切って］…する"]},{"en":"boast","ja":["を誇る","（を）自慢する"]},{"en":"startle","ja":["をびっくりさせる"]},{"en":"offend","ja":["の気分を害する","（に）違反する"]},{"en":"confine","ja":["を限定する","〔通例受身形で〕閉じ込められる"]},{"en":"swing","ja":["を揺らす","振る","揺れる","(行動に)さっと移る"]},{"en":"prolong","ja":["を長引かせる"]},{"en":"depict","ja":["を描く"]},{"en":"outline","ja":["の要点を述べる","の輪郭を描く"]},{"en":"shed","ja":["を捨て去る","(光など)を放つ","(涙・血)を流す"]},{"en":"emit","ja":["(光・熱など)を出す","排出する","(信号)を送る"]},{"en":"renew","ja":["を更新する","(資源)を再生する"]},{"en":"suppress","ja":["を抑える","を抑圧する"]},{"en":"deceive","ja":["をだます"]},{"en":"manipulate","ja":["を（巧みに）操る","を改ざんする"]},{"en":"starve","ja":["飢える","（～を）渇望する (for)","を飢えさせる"]},{"en":"flee","ja":["（から）逃げる"]},{"en":"whisper","ja":["（を）ささやく"]},{"en":"yell","ja":["叫ぶ","どなる"]},{"en":"deposit","ja":["を置く","を預ける","を堆積させる"]},{"en":"dose","ja":["(薬の1回分の)服用量","放射線の1回の照射量","(〜を)投薬する(with)"]},{"en":"suicide","ja":["自殺","自殺的行為"]},{"en":"feast","ja":["祝宴","大ごちそう","楽しみ","(〜を)飲み食いする(on)","(〜を)楽しむ(on)"]},{"en":"cuisine","ja":["(独特の)料理","料理法"]},{"en":"rumor","ja":["うわさ","とうわさをする"]},{"en":"proverb","ja":["ことわざ(= saying)"]},{"en":"signature","ja":["署名","特徴"]},{"en":"formula","ja":["方法","解決策","公式"]},{"en":"epidemic","ja":["流行(病)","蔓延"]},{"en":"outbreak","ja":["発生","勃発"]},{"en":"chaos","ja":["混沌","大混乱"]},{"en":"nightmare","ja":["悪夢(のような状況)","不安感"]},{"en":"horror","ja":["恐怖","強い嫌悪","嫌な物[人]"]},{"en":"cluster","ja":["集団","(植物の)房","束"]},{"en":"pollen","ja":["花粉"]},{"en":"hive","ja":["ミツバチの巣(箱)","人の集まる所"]},{"en":"irrigation","ja":["灌漑"]},{"en":"quest","ja":["探究","(〜を)探す","追求する"]},{"en":"dignity","ja":["尊厳","威厳"]},{"en":"dignify","ja":["威厳をつける"]},{"en":"criterion","ja":["(判断・評価の)基準"]},{"en":"paradox","ja":["逆説","矛盾"]},{"en":"paradoxical","ja":["逆説的な"]},{"en":"parliament","ja":["(英国などの)議会","国会議員(団)"]},{"en":"legislation","ja":["法律","立法"]},{"en":"legislate","ja":["法律を制定する"]},{"en":"legislative","ja":["立法機関の","立法権のある"]},{"en":"legislature","ja":["立法機関","州議会"]},{"en":"agenda","ja":["協議事項(リスト)","議事日程(表)","(政治上の)課題"]},{"en":"mainstream","ja":["(活動・思潮などの)主流","大勢","主流の","標準的な","を主流にする"]},{"en":"troop","ja":["(〜s)軍隊","集団","集団で進む"]},{"en":"tuition","ja":["授業料","個人指導"]},{"en":"tutor","ja":["個人教師","家庭教師","個人指導する"]},{"en":"intake","ja":["摂取量","受け入れ数","取り入れること"]},{"en":"spectrum","ja":["スペクトル","（波動・変動の）範囲"]},{"en":"spectral","ja":["スペクトルの","幽霊のような"]},{"en":"kidney","ja":["腎臓"]},{"en":"gear","ja":["用具（一式）","器具","歯車","ギア","適合させる"]},{"en":"geared","ja":["～に適合する","～向きである"]},{"en":"aisle","ja":["（座席間などの）通路"]},{"en":"grief","ja":["深い悲しみ"]},{"en":"grieve","ja":["深く悲しむ"]},{"en":"destiny","ja":["運命"]},{"en":"destined","ja":["運命づけられた"]},{"en":"skull","ja":["頭骨","頭蓋骨","頭脳"]},{"en":"vivid","ja":["鮮やかな","生き生きとした"]},{"en":"imperial","ja":["帝国の","皇帝の"]},{"en":"hostile","ja":["敵意のある","敵の"]},{"en":"superficial","ja":["表面的な"]},{"en":"scarce","ja":["乏しい","珍しい"]},{"en":"gross","ja":["総計の","甚だしい","粗野な"]},{"en":"inherent","ja":["生来の","本来的に備わっている"]},{"en":"notable","ja":["注目に値する","著名な"]},{"en":"compulsory","ja":["義務的な","強制的な"]},{"en":"probable","ja":["十分にありそうな"]},{"en":"ambiguous","ja":["あいまいな","多義的な"]},{"en":"obscure","ja":["(世に)知られていない","不明瞭な","をあいまいにする","不明瞭にする"]},{"en":"skeptical","ja":["(〜に)懐疑的な"]},{"en":"fragile","ja":["壊れやすい","虚弱な"]},{"en":"static","ja":["静的な","動きのない","静電気"]},{"en":"gradual","ja":["徐々の","緩やかな"]},{"en":"vocal","ja":["声の","発声の","はっきりものを言う","ボーカル(パート)","声楽(曲)","歌唱"]},{"en":"tomb","ja":["墓"]},{"en":"tombstone","ja":["墓石","墓碑"]},{"en":"monk","ja":["修道士","僧"]},{"en":"monastery","ja":["（男子の）修道院","僧院"]},{"en":"worship","ja":["崇拝","礼拝（式）","賛美","崇拝する","礼拝する"]},{"en":"outstanding","ja":["際立った","未払いの","未解決の"]},{"en":"outstandingly","ja":["目立って","際立って"]},{"en":"unprecedented","ja":["前例のない","空前の"]},{"en":"precede","ja":["に先行する"]},{"en":"precedent","ja":["前例"]},{"en":"infinite","ja":["無限の","無数の"]},{"en":"infinity","ja":["無限"]},{"en":"worthwhile","ja":["価値がある","立派な"]},{"en":"worthless","ja":["価値のない"]},{"en":"indispensable","ja":["不可欠な"]},{"en":"dispense","ja":["を分配する","施す"]},{"en":"dispense with","ja":["～なしですませる"]}];
-let t9={prog:{},sess:null};
-function t9Load(){ try{ const o=JSON.parse(localStorage.getItem(T9_STORE)||'{}'); t9.prog=o.prog||{} }catch(e){} }
-function t9Save(){ try{ localStorage.setItem(T9_STORE,JSON.stringify({prog:t9.prog})) }catch(e){} }
-function t9Today(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }
-function t9AddDays(n){ const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }
-function t9St(w){ return t9.prog[w.en.toLowerCase()] || {box:0,due:'',n:0} }
-function t9Counts(){ const t=t9Today(); let ok=0,due=0; for(const w of T9_WORDS){ const p=t9St(w); if(p.box>=3) ok++; else if(!p.due||p.due<=t) due++ } return {ok,due} }
-function t1900Open(){ t9Load(); t9.sess=null; document.getElementById('t1900-view').classList.add('show'); t9RenderSec() }
+/* ===== TARGET1900 module: book-page replica ===== */
+const T9_PART='Part 2 常に試験に出る重要単語 700 語';
+const T9_SEC=14, T9_FIRST_PAGE=348;
+const T9_PAGES=[[{"en": "assure", "pos": "動詞", "ja": ["に自信を持って言う", "を保証する"]}, {"en": "precede", "pos": "動詞", "ja": ["に先行する", "に優先する"]}, {"en": "revive", "pos": "動詞", "ja": ["を復活させる", "復活する"]}, {"en": "compel", "pos": "動詞", "ja": ["に強いる"]}, {"en": "blossom", "pos": "動詞", "ja": ["花が咲く", "発展する", "(果樹の)花", "開花(期)"]}, {"en": "terrify", "pos": "動詞", "ja": ["を怖がらせる", "を脅かす"]}, {"en": "violate", "pos": "動詞", "ja": ["(法律・規則などに)違反する", "を侵害する"]}], [{"en": "compute", "pos": "", "ja": ["(を)計算する", "コンピューターを使う"]}, {"en": "assemble", "pos": "", "ja": ["を集める", "を組み立てる", "集まる"]}, {"en": "worsen", "pos": "", "ja": ["を悪化させる", "悪化する"]}, {"en": "flip", "pos": "", "ja": ["を(ぱっと)裏返す", "を軽くはじく"]}, {"en": "rub", "pos": "", "ja": ["(を)こする", "(〜に)を塗る"]}, {"en": "descend", "pos": "", "ja": ["(を)降りる", "受け継がれる"]}, {"en": "compensate", "pos": "", "ja": ["補償する", "に償う"]}, {"en": "comprise", "pos": "", "ja": ["から成る", "を構成する"]}, {"en": "prevail", "pos": "", "ja": ["普及している", "支配的である", "(〜に)打ち勝つ"]}], [{"en": "utilize", "pos": "", "ja": ["を利用する"]}, {"en": "assert", "pos": "", "ja": ["を主張する"]}, {"en": "strain", "pos": "", "ja": ["に負担をかける", "を緊張させる", "を漉す"]}, {"en": "strive", "pos": "", "ja": ["努力する", "争う"]}, {"en": "dare", "pos": "", "ja": ["あえて［思い切って］…する"]}, {"en": "boast", "pos": "", "ja": ["を誇る", "（を）自慢する"]}, {"en": "startle", "pos": "", "ja": ["をびっくりさせる"]}, {"en": "offend", "pos": "", "ja": ["の気分を害する", "（に）違反する"]}], [{"en": "confine", "pos": "", "ja": ["を限定する", "〔通例受身形で〕閉じ込められる"]}, {"en": "swing", "pos": "", "ja": ["を揺らす", "振る", "揺れる", "(行動に)さっと移る"]}, {"en": "prolong", "pos": "", "ja": ["を長引かせる"]}, {"en": "depict", "pos": "", "ja": ["を描く"]}, {"en": "outline", "pos": "", "ja": ["の要点を述べる", "の輪郭を描く"]}, {"en": "shed", "pos": "", "ja": ["を捨て去る", "(光など)を放つ", "(涙・血)を流す"]}, {"en": "emit", "pos": "", "ja": ["(光・熱など)を出す", "排出する", "(信号)を送る"]}, {"en": "renew", "pos": "", "ja": ["を更新する", "(資源)を再生する"]}], [{"en": "suppress", "pos": "", "ja": ["を抑える", "を抑圧する"]}, {"en": "deceive", "pos": "", "ja": ["をだます"]}, {"en": "manipulate", "pos": "", "ja": ["を（巧みに）操る", "を改ざんする"]}, {"en": "starve", "pos": "", "ja": ["飢える", "（～を）渇望する (for)", "を飢えさせる"]}, {"en": "flee", "pos": "", "ja": ["（から）逃げる"]}, {"en": "whisper", "pos": "", "ja": ["（を）ささやく"]}, {"en": "yell", "pos": "", "ja": ["叫ぶ", "どなる"]}, {"en": "deposit", "pos": "", "ja": ["を置く", "を預ける", "を堆積させる"]}], [{"en": "dose", "pos": "", "ja": ["(薬の1回分の)服用量", "放射線の1回の照射量", "(〜を)投薬する(with)"]}, {"en": "suicide", "pos": "", "ja": ["自殺", "自殺的行為"]}, {"en": "feast", "pos": "", "ja": ["祝宴", "大ごちそう", "楽しみ", "(〜を)飲み食いする(on)", "(〜を)楽しむ(on)"]}, {"en": "cuisine", "pos": "", "ja": ["(独特の)料理", "料理法"]}, {"en": "rumor", "pos": "", "ja": ["うわさ", "とうわさをする"]}, {"en": "proverb", "pos": "", "ja": ["ことわざ(= saying)"]}, {"en": "signature", "pos": "", "ja": ["署名", "特徴"]}, {"en": "formula", "pos": "", "ja": ["方法", "解決策", "公式"]}], [{"en": "epidemic", "pos": "", "ja": ["流行(病)", "蔓延"]}, {"en": "outbreak", "pos": "", "ja": ["発生", "勃発"]}, {"en": "chaos", "pos": "", "ja": ["混沌", "大混乱"]}, {"en": "nightmare", "pos": "", "ja": ["悪夢(のような状況)", "不安感"]}, {"en": "horror", "pos": "", "ja": ["恐怖", "強い嫌悪", "嫌な物[人]"]}, {"en": "cluster", "pos": "", "ja": ["集団", "(植物の)房", "束"]}, {"en": "pollen", "pos": "", "ja": ["花粉"]}, {"en": "hive", "pos": "", "ja": ["ミツバチの巣(箱)", "人の集まる所"]}, {"en": "irrigation", "pos": "", "ja": ["灌漑"]}], [{"en": "quest", "pos": "", "ja": ["探究", "(〜を)探す", "追求する"]}, {"en": "dignity", "pos": "", "ja": ["尊厳", "威厳"]}, {"en": "dignify", "pos": "", "ja": ["威厳をつける"]}, {"en": "criterion", "pos": "", "ja": ["(判断・評価の)基準"]}, {"en": "paradox", "pos": "", "ja": ["逆説", "矛盾"]}, {"en": "paradoxical", "pos": "", "ja": ["逆説的な"]}, {"en": "parliament", "pos": "", "ja": ["(英国などの)議会", "国会議員(団)"]}, {"en": "legislation", "pos": "", "ja": ["法律", "立法"]}, {"en": "legislate", "pos": "", "ja": ["法律を制定する"]}, {"en": "legislative", "pos": "", "ja": ["立法機関の", "立法権のある"]}, {"en": "legislature", "pos": "", "ja": ["立法機関", "州議会"]}, {"en": "agenda", "pos": "", "ja": ["協議事項(リスト)", "議事日程(表)", "(政治上の)課題"]}, {"en": "mainstream", "pos": "", "ja": ["(活動・思潮などの)主流", "大勢", "主流の", "標準的な", "を主流にする"]}, {"en": "troop", "pos": "", "ja": ["(〜s)軍隊", "集団", "集団で進む"]}], [{"en": "tuition", "pos": "", "ja": ["授業料", "個人指導"]}, {"en": "tutor", "pos": "", "ja": ["個人教師", "家庭教師", "個人指導する"]}, {"en": "intake", "pos": "", "ja": ["摂取量", "受け入れ数", "取り入れること"]}, {"en": "spectrum", "pos": "", "ja": ["スペクトル", "（波動・変動の）範囲"]}, {"en": "spectral", "pos": "", "ja": ["スペクトルの", "幽霊のような"]}, {"en": "kidney", "pos": "", "ja": ["腎臓"]}, {"en": "gear", "pos": "", "ja": ["用具（一式）", "器具", "歯車", "ギア", "適合させる"]}, {"en": "geared", "pos": "", "ja": ["～に適合する", "～向きである"]}, {"en": "aisle", "pos": "", "ja": ["（座席間などの）通路"]}, {"en": "grief", "pos": "", "ja": ["深い悲しみ"]}, {"en": "grieve", "pos": "", "ja": ["深く悲しむ"]}, {"en": "destiny", "pos": "", "ja": ["運命"]}, {"en": "destined", "pos": "", "ja": ["運命づけられた"]}, {"en": "skull", "pos": "", "ja": ["頭骨", "頭蓋骨", "頭脳"]}], [{"en": "vivid", "pos": "", "ja": ["鮮やかな", "生き生きとした"]}, {"en": "imperial", "pos": "", "ja": ["帝国の", "皇帝の"]}, {"en": "hostile", "pos": "", "ja": ["敵意のある", "敵の"]}, {"en": "superficial", "pos": "", "ja": ["表面的な"]}, {"en": "scarce", "pos": "", "ja": ["乏しい", "珍しい"]}, {"en": "gross", "pos": "", "ja": ["総計の", "甚だしい", "粗野な"]}, {"en": "inherent", "pos": "", "ja": ["生来の", "本来的に備わっている"]}, {"en": "notable", "pos": "", "ja": ["注目に値する", "著名な"]}], [{"en": "compulsory", "pos": "", "ja": ["義務的な", "強制的な"]}, {"en": "probable", "pos": "", "ja": ["十分にありそうな"]}, {"en": "ambiguous", "pos": "", "ja": ["あいまいな", "多義的な"]}, {"en": "obscure", "pos": "", "ja": ["(世に)知られていない", "不明瞭な", "をあいまいにする", "不明瞭にする"]}, {"en": "skeptical", "pos": "", "ja": ["(〜に)懐疑的な"]}, {"en": "fragile", "pos": "", "ja": ["壊れやすい", "虚弱な"]}, {"en": "static", "pos": "", "ja": ["静的な", "動きのない", "静電気"]}, {"en": "gradual", "pos": "", "ja": ["徐々の", "緩やかな"]}, {"en": "vocal", "pos": "", "ja": ["声の", "発声の", "はっきりものを言う", "ボーカル(パート)", "声楽(曲)", "歌唱"]}], [{"en": "tomb", "pos": "", "ja": ["墓"]}, {"en": "tombstone", "pos": "", "ja": ["墓石", "墓碑"]}, {"en": "monk", "pos": "", "ja": ["修道士", "僧"]}, {"en": "monastery", "pos": "", "ja": ["（男子の）修道院", "僧院"]}, {"en": "worship", "pos": "", "ja": ["崇拝", "礼拝（式）", "賛美", "崇拝する", "礼拝する"]}, {"en": "outstanding", "pos": "", "ja": ["際立った", "未払いの", "未解決の"]}, {"en": "outstandingly", "pos": "", "ja": ["目立って", "際立って"]}, {"en": "unprecedented", "pos": "", "ja": ["前例のない", "空前の"]}, {"en": "precede", "pos": "", "ja": ["に先行する"]}, {"en": "precedent", "pos": "", "ja": ["前例"]}, {"en": "infinite", "pos": "", "ja": ["無限の", "無数の"]}, {"en": "infinity", "pos": "", "ja": ["無限"]}, {"en": "worthwhile", "pos": "", "ja": ["価値がある", "立派な"]}, {"en": "worthless", "pos": "", "ja": ["価値のない"]}, {"en": "indispensable", "pos": "", "ja": ["不可欠な"]}, {"en": "dispense", "pos": "", "ja": ["を分配する", "施す"]}, {"en": "dispense with", "pos": "", "ja": ["～なしですませる"]}]];
+const t9={cur:0};
+function t1900Open(){ document.getElementById('t1900-view').classList.add('show'); t9Sec(); }
 function t9Close(){ document.getElementById('t1900-view').classList.remove('show') }
-function t9RenderSec(){
-  const c=t9Counts(), pct=T9_WORDS.length?Math.round(c.ok/T9_WORDS.length*100):0;
-  document.getElementById('t9-body').innerHTML = '<div class="t9-top"><button class="t9-back" onclick="t9Close()">\u2039</button><div class="t9-brand">TARGET<em>1900</em></div><div class="t9-meta">\u82f1\u5358\u8a9e\u5e33</div></div>'
-  +'<div class="t9-seccard"><div class="n">SECTION 14</div><h3>\u5e38\u306b\u8a66\u9a13\u306b\u51fa\u308b\u91cd\u8981\u5358\u8a9e</h3>'
-  +'<div class="t9-bar"><i style="width:'+pct+'%"></i></div>'
-  +'<div style="font-size:12px;color:rgba(255,255,255,.6)">'+T9_WORDS.length+'\u8a9e \u4e2d '+c.ok+'\u8a9e\u30de\u30b9\u30bf\u30fc</div>'
-  +'<div class="t9-stat"><div><b>'+c.due+'</b><span>\u4eca\u65e5\u306e\u5019\u88dc</span></div><div><b>'+c.ok+'</b><span>\u30de\u30b9\u30bf\u30fc</span></div><div><b>'+(T9_WORDS.length-c.ok)+'</b><span>\u6b8b\u308a</span></div></div>'
-  +'<button class="t9-cta" onclick="t9Start()">\u5b66\u7fd2\u3059\u308b\uff081\u56de '+T9_PER+'\u8a9e\uff09</button>'
-  +'<button class="t9-cta ghost" onclick="t9RenderList()">\u5358\u8a9e\u30ea\u30b9\u30c8\u3092\u898b\u308b</button></div>';
+function t9Sec(){
+  const total=T9_PAGES.reduce(function(a,p){ return a+p.length },0);
+  document.getElementById('t9-body').innerHTML=
+   '<div class="t9-top"><button class="t9-back" onclick="t9Close()">←</button><div class="t9-brand">TARGET<em>1900</em></div></div>'+
+   '<div class="t9-seccard"><div class="n">SECTION '+T9_SEC+'</div><h3>常に試験に出る重要単語</h3>'+
+   '<div class="d">'+T9_PART+'<br>単語番号 1301〜1400 ／ ページ '+T9_FIRST_PAGE+'〜'+(T9_FIRST_PAGE+T9_PAGES.length-1)+'</div>'+
+   '<div class="t9-mini"><div><b>'+total+'</b><span>収録語</span></div><div><b>'+T9_PAGES.length+'</b><span>ページ</span></div><div><b>1301</b><span>開始番号</span></div></div>'+
+   '<button class="t9-cta" onclick="t9PageOpen(0)">📄 本のページを開く</button></div>';
+  document.getElementById('t1900-view').scrollTop=0;
 }
-function t9RenderList(){
-  document.getElementById('t9-body').innerHTML = '<div class="t9-top"><button class="t9-back" onclick="t9RenderSec()">\u2039</button><div class="t9-brand">Section 14 <em>\u5358\u8a9e\u30ea\u30b9\u30c8</em></div><div class="t9-meta">'+T9_WORDS.length+'\u8a9e</div></div>'
-  +'<div class="t9-list">'+T9_WORDS.map(function(w){ const p=t9St(w); const b=p.box>=3?'t9-b3':p.box===0?'t9-b0':'t9-b2';
-    return '<div class="t9-row" onclick="var m=this.querySelector(\'.m\');m.style.whiteSpace=m.style.whiteSpace===\'normal\'?\'nowrap\':\'normal\'"><span class="w">'+w.en+'</span><span class="m">'+w.ja.join('\u3001')+'</span><span class="b '+b+'">'+(p.box>=3?'\u2713':p.box?('BOX'+p.box):'\u65b0')+'</span></div>' }).join('')+'</div>';
+function t9EntryHTML(w){
+  return '<div class="t9-entry"><span class="w">'+w.en+'</span>'+(w.pos?'<span class="p">〔'+w.pos+'〕</span>':'')+
+         '<div class="m">'+w.ja.join('、')+'</div></div>';
 }
-function t9Start(){
-  const t=t9Today();
-  const pool=T9_WORDS.filter(function(w){ const p=t9St(w); return p.box<3 && (!p.due||p.due<=t) });
-  const queue=pool.sort(function(a,b){ return (t9St(a).due?1:0)-(t9St(b).due?1:0)||t9St(a).n-t9St(b).n }).slice(0,T9_PER);
-  if(!queue.length){ document.getElementById('t9-body').innerHTML='<div class="t9-done"><b>\u4eca\u65e5\u306e\u5206\u306f\u5b8c\u4e86\uff01</b><div class="d">\u6b21\u306e\u5fa9\u7fd2\u306f\u307e\u305f\u660e\u65e5\u3002\u304a\u75b2\u308c\u69d8\u3002</div><button class="t9-cta ghost" style="margin-top:20px" onclick="t9RenderSec()">\u623b\u308b</button></div>'; return }
-  t9.sess={q:queue,i:0,ok:0};
-  t9Show();
+function t9PageHTML(i){
+  const p=T9_PAGES[i], pg=T9_FIRST_PAGE+i;
+  return '<div class="t9-ph"><span><b>'+T9_PART+'</b></span><span>Section '+T9_SEC+'</span></div>'+
+    p.map(t9EntryHTML).join('')+'<div class="t9-pf">— '+pg+' —</div>';
 }
-function t9Show(){
-  const s=t9.sess; if(!s) return;
-  if(s.i>=s.q.length){
-    document.getElementById('t9-body').innerHTML='<div class="t9-done"><b>\u5b8c\u4e86\uff01 '+s.ok+'/'+s.q.length+'</b><div class="d">\u308f\u304b\u3089\u306a\u304b\u3063\u305f\u5358\u8a9e\u306f\u660e\u65e5\u307e\u305f\u51fa\u3066\u304d\u307e\u3059\u3002</div><button class="t9-cta" style="margin-top:20px" onclick="t9RenderSec()">\u30bb\u30af\u30b7\u30e7\u30f3\u3078\u623b\u308b</button></div>'; return;
+function t9PageOpen(i,anim){
+  t9.cur=i;
+  const b=document.getElementById('t9-body');
+  b.innerHTML='<div class="t9-top"><button class="t9-back" onclick="t9Sec()">←</button><div class="t9-brand">TARGET<em>1900</em></div><div style="margin-left:auto;font-size:12px;color:rgba(255,255,255,.6)">Section '+T9_SEC+'</div></div>'+
+   '<div class="t9-stage"><div class="t9-page'+(anim?' '+anim:'')+'" id="t9-page">'+t9PageHTML(i)+'</div></div>'+
+   '<div class="t9-nav"><button onclick="t9Go(-1)"'+(i<=0?' disabled':'')+' style="transform:scaleX(-1)">➤</button><button onclick="t9Go(1)"'+(i>=T9_PAGES.length-1?' disabled':'')+'>➤</button></div>'+
+   '<div class="t9-pind">'+(i+1)+' / '+T9_PAGES.length+' ページ</div>';
+  const pg=document.getElementById('t9-page');
+  pg.addEventListener('touchstart',t9TS,{passive:true}); pg.addEventListener('touchend',t9TE,{passive:true});
+  document.getElementById('t1900-view').scrollTop=0;
+}
+function t9TS(e){ t9.x=e.touches[0].clientX }
+function t9TE(e){ if(t9.x==null) return; const dx=e.changedTouches[0].clientX-t9.x; t9.x=null; if(dx<-45) t9Go(1); else if(dx>45) t9Go(-1) }
+function t9Go(d){
+  const n=t9.cur+d; if(n<0||n>=T9_PAGES.length) return;
+  const pg=document.getElementById('t9-page'); if(!pg){ t9PageOpen(n); return }
+  pg.classList.add(d>0?'anim-out-l':'anim-out-r');
+  setTimeout(function(){ t9PageOpen(n,d>0?'anim-in-l':'anim-in-r') },270);
+}
+(function(){
+  function mount(){
+    const home=document.getElementById('view-home'); if(!home||document.getElementById('t9-hero')) return;
+    const sl=document.getElementById('subj-list'); let anchor=sl?sl.closest('.card'):null;
+    if(!anchor){ home.querySelectorAll('.card').forEach(function(el){ if(!anchor&&/教科一覧/.test(el.textContent.slice(0,30))) anchor=el }) }
+    const hero=document.createElement('div');
+    hero.className='t9-hero'; hero.id='t9-hero'; hero.onclick=t1900Open;
+    hero.innerHTML='<div><div class="t9-logo">TARGET<span>1900</span></div><div class="sub">Section '+T9_SEC+' · タップして開く</div></div>';
+    if(anchor) anchor.parentNode.insertBefore(hero,anchor); else home.insertBefore(hero,home.firstChild);
   }
-  const w=s.q[s.i];
-  const bars=s.q.map(function(_,k){ return '<i class="'+(k<s.i?'done':'')+'"></i>' }).join('');
-  const jaEsc=w.ja.join('\uff0f').replace(/'/g,'&#39;');
-  document.getElementById('t9-body').innerHTML='<div class="t9-top"><button class="t9-back" onclick="t9Close()">\u2039</button><div class="t9-brand">\u5b66\u7fd2\u4e2d</div><div class="t9-meta">'+(s.i+1)+' / '+s.q.length+'</div></div>'
-  +'<div class="t9-cardzone"><div class="t9-flip" id="t9-card" onclick="t9Flip(\''+jaEsc+'\')"><div class="no">No.'+(T9_WORDS.indexOf(w)+1)+'</div><div class="en '+(w.en.length>12?'small':'')+'">'+w.en+'</div><div class="hint">\u30bf\u30c3\u30d7\u3067\u610f\u5473\u3092\u898b\u308b</div></div>'
-  +'<div class="t9-prog">'+bars+'</div>'
-  +'<div class="t9-judge" style="visibility:hidden" id="t9-judge"><button class="t9-again" onclick="t9Judge(false)">\u3082\u3046\u4e00\u5ea6</button><button class="t9-ok" onclick="t9Judge(true)">\u308f\u304b\u3063\u305f</button></div></div>';
-}
-function t9Flip(ja){
-  const c=document.getElementById('t9-card'); if(!c||c.dataset.open) return;
-  c.dataset.open=1;
-  c.innerHTML='<div class="ja">'+ja.split('\uff0f').map(function(x){ return '\u30fb'+x }).join('<br>')+'</div><div class="hint" style="margin-top:16px">\u4e0b\u306e\u30dc\u30bf\u30f3\u3067\u5224\u5b9a</div>';
-  document.getElementById('t9-judge').style.visibility='visible';
-}
-function t9Judge(ok){
-  const s=t9.sess; if(!s) return;
-  const w=s.q[s.i], k=w.en.toLowerCase(), p=t9St(w);
-  if(ok){ p.box=Math.min(3,p.box+1); p.due=p.box>=3?'':t9AddDays([0,1,3][p.box]); s.ok++ }
-  else { p.box=0; p.due=t9AddDays(1) }
-  p.n++; p.last=t9Today(); t9.prog[k]=p; t9Save();
-  s.i++; t9Show();
-}
-function t9MountHero(){
-  const home=document.getElementById('view-home'); if(!home||document.getElementById('t9-hero')) return;
-  let anchor=null;
-  home.querySelectorAll('.card').forEach(function(el){ if(!anchor && /\u6559\u79d1/.test(el.textContent.slice(0,60))) anchor=el });
-  const hero=document.createElement('div');
-  hero.className='t9-hero'; hero.id='t9-hero'; hero.onclick=t1900Open;
-  hero.innerHTML='<div><div class="t9-logo">TARGET<span>1900</span></div><div class="sub">Section 14 \u00b7 \u30bf\u30c3\u30d7\u3057\u3066\u5b66\u7fd2</div></div>';
-  if(anchor) anchor.parentNode.insertBefore(hero,anchor); else home.insertBefore(hero,home.firstChild);
-}
-(function(){ const _sv=window.switchView; if(typeof _sv==='function') window.switchView=function(){ const r=_sv.apply(this,arguments); requestAnimationFrame(t9MountHero); return r }; window.addEventListener('DOMContentLoaded',function(){ setTimeout(t9MountHero,300) }); })();
+  const _sv=window.switchView;
+  if(typeof _sv==='function') window.switchView=function(){ const r=_sv.apply(this,arguments); requestAnimationFrame(mount); return r };
+  window.addEventListener('DOMContentLoaded',function(){ setTimeout(mount,300) });
+})();
 </script>
 </body></html>
