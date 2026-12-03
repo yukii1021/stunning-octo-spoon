@@ -1276,8 +1276,8 @@ const DEFAULT_SUBJECTS = [
 // [name, group, color, isStudy, isSleep, subjectName]
 const DEFAULT_ACTIVITIES = [
   ['準備',      '生活',      '#94a3b8', false, false, null],
-  ['英単語',    '勉強',      '#22d3ee', true,  false, '英語'],
   ['数学',      '勉強',      '#9d8bff', true,  false, '数学'],
+  ['英単語',    '勉強',      '#22d3ee', true,  false, '英語'],
   ['英語',      '勉強',      '#7cc4ff', true,  false, '英語'],
   ['国語',      '勉強',      '#f472b6', true,  false, '国語'],
   ['物理',      '勉強',      '#fb923c', true,  false, '物理'],
@@ -1315,10 +1315,20 @@ let state = {
 
 function uid(){return Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4)}
 
+function removeEnglishProb(){
+  try{
+    if(!state||!Array.isArray(state.subjects)||!Array.isArray(state.cards)) return;
+    const rm = state.subjects.filter(x=>x&&(x.name==='英語'||x.name==='英単語')).map(x=>x.id);
+    if(!rm.length) return;
+    const before = state.cards.length;
+    state.cards = state.cards.filter(c=>!(c&&rm.includes(c.sid)&&c.kind!=='card'&&c.kind!=='juk'));
+    if(state.cards.length!==before){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)) }catch(e){} }
+  }catch(e){}
+}
 function loadState(){
   try{
     const raw = localStorage.getItem(STORE_KEY);
-    if(raw){ state = JSON.parse(raw); normalizeState(); takeSnap(); return; }
+    if(raw){ state = JSON.parse(raw); normalizeState(); removeEnglishProb(); takeSnap(); return; }
   }catch(e){}
   // First run: seed defaults
   const subjMap = {};
@@ -3149,6 +3159,7 @@ function setMemOrder(sid, v){
   renderDeck();
 }
 const DECK_KIND_RULES = [
+  [/英語|英単語/, ['card','juk']],
   [/化学/, ['lab']],
   [/数学|算数|物理/, ['prob']],
   [/地理|英語|英単語|国語|古文|漢文|現代文/, ['card','juk','prob']],
