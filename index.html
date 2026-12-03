@@ -5944,20 +5944,21 @@ function chemEncHTML(kind){
 </script>
 
 <style id="t1900-style">
-#t1900-view{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#141110;min-height:100vh;-webkit-tap-highlight-color:transparent}
-.t9-wrap{max-width:560px;margin:0 auto;padding:0 0 60px;min-height:100vh}
-/* ---- hero ---- */
-.t9-hero{margin:0 0 10px;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;background:linear-gradient(135deg,#ea580c,#f97316 55%,#fb923c);color:#fff;box-shadow:0 6px 18px rgba(249,115,22,.35);border:none}
+#t1900-view{position:fixed;inset:0;z-index:60;overflow-y:auto;background:#15130f;min-height:100vh;-webkit-tap-highlight-color:transparent}
+.t9-wrap{max-width:620px;margin:0 auto;min-height:100vh}
+/* hero */
+.t9-hero{margin:0 0 10px;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;background:linear-gradient(135deg,#ea580c,#f97316 55%,#fb923c);color:#fff;box-shadow:0 6px 18px rgba(249,115,22,.35)}
 .t9-hero:active{transform:scale(.985)}
 .t9-logo{font-size:21px;font-weight:900;letter-spacing:.5px;line-height:1.1}
 .t9-logo span{font-weight:300;opacity:.92}
 .t9-hero .sub{font-size:12px;opacity:.9;margin-top:3px}
-/* ---- top bar ---- */
-.t9-top{display:flex;align-items:center;gap:10px;padding:14px 16px 8px}
-.t9-back{flex:none;width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:#fff;font-size:19px}
+/* dark chrome */
+.t9-top{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.t9-backb{flex:none;min-height:40px;padding:0 16px;border-radius:11px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-size:14px;font-weight:700}
 .t9-brand{font-size:19px;font-weight:900;color:#fff;letter-spacing:.5px}
 .t9-brand em{font-style:normal;font-weight:300;opacity:.9}
-/* ---- section screen ---- */
+.t9-meta{margin-left:auto;font-size:12px;color:rgba(255,255,255,.7)}
+/* section screen */
 .t9-seccard{margin:10px 16px 0;border-radius:16px;padding:20px 18px;background:#292524;border:1px solid rgba(255,255,255,.08);color:#fff}
 .t9-seccard .n{color:#fb923c;font-weight:800;font-size:12px;letter-spacing:1.5px}
 .t9-seccard h3{margin:6px 0 0;font-size:18px}
@@ -5967,65 +5968,104 @@ function chemEncHTML(kind){
 .t9-mini b{display:block;font-size:17px}
 .t9-mini span{font-size:10.5px;opacity:.7}
 .t9-cta{display:block;width:100%;margin-top:14px;min-height:52px;border-radius:13px;border:none;background:#f97316;color:#fff;font-size:15px;font-weight:800}
-/* ---- book page replica ---- */
-.t9-stage{perspective:1500px;margin:6px 12px 0}
-.t9-page{transform-origin:left center;background:#f8f3e4;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);overflow:hidden}
+/* book replica */
+.t9-stage{perspective:1500px;margin:4px 8px 0}
+.t9-page{transform-origin:left center;background:#fdfbf3;overflow:hidden;border-radius:2px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
 .t9-page.anim-out-l{animation:t9outL .26s ease-in forwards}
 .t9-page.anim-out-r{animation:t9outR .26s ease-in forwards;transform-origin:right center}
 .t9-page.anim-in-l{animation:t9inL .3s ease-out}
 .t9-page.anim-in-r{animation:t9inR .3s ease-out;transform-origin:right center}
-@keyframes t9outL{from{transform:rotateY(0)}to{transform:rotateY(-95deg);opacity:.35}}
-@keyframes t9outR{from{transform:rotateY(0)}to{transform:rotateY(95deg);opacity:.35}}
+@keyframes t9outL{from{transform:rotateY(0)}to{transform:rotateY(-95deg);opacity:.3}}
+@keyframes t9outR{from{transform:rotateY(0)}to{transform:rotateY(95deg);opacity:.3}}
 @keyframes t9inL{from{transform:rotateY(88deg)}to{transform:rotateY(0)}}
 @keyframes t9inR{from{transform:rotateY(-88deg)}to{transform:rotateY(0)}}
-.t9-ph{display:flex;justify-content:space-between;gap:8px;font-size:10px;color:#8a7f66;border-bottom:1.5px solid #c9bb9b;padding:11px 15px 7px;letter-spacing:.3px}
-.t9-ph b{color:#6b5c3d;font-weight:800}
-.t9-entry{padding:9px 16px;border-bottom:1px dotted #d6c9a8}
+.t9-hb{background:#1e5aa8;color:#fff;padding:7px 12px 6px;font-size:11px;line-height:1.5}
+.t9-hb .r1{display:flex;justify-content:space-between;gap:8px}
+.t9-hb .r1 b{font-size:12px}
+.t9-hb .r2{text-align:right;font-size:10.5px;opacity:.95}
+.t9-pillrow{padding:6px 12px 0;background:#fdfbf3}
+.t9-pill{display:inline-block;background:#1e5aa8;color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:2px 12px}
+.t9-entry{display:flex;border-bottom:1px solid #bfe0ee}
 .t9-entry:last-child{border-bottom:none}
-.t9-entry .w{font-weight:800;font-size:17px;color:#221f18;font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px}
-.t9-entry .p{font-size:11px;color:#a0522d;margin-left:7px;font-family:inherit}
-.t9-entry .m{font-size:13px;color:#3d3628;margin-top:2px;line-height:1.55}
-.t9-pf{text-align:center;font-size:11px;color:#8a7f66;padding:9px 0 13px;border-top:1px solid #dcd0b2;margin-top:2px}
-.t9-nav{display:flex;gap:10px;padding:12px 16px 30px}
-.t9-nav button{flex:1;min-height:48px;border-radius:13px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;font-size:15px;font-weight:700}
+.t9-l{width:37%;flex:none;border-right:1.5px solid #bfe0ee;padding:9px 10px 8px}
+.t9-l .w{font-weight:800;font-size:16.5px;color:#10151d;font-family:Georgia,'Times New Roman',serif;letter-spacing:.2px;word-break:break-word}
+.t9-no{margin-top:7px;display:flex;align-items:center;gap:4px;color:#1e5aa8;font-size:10.5px;font-weight:700;letter-spacing:.5px}
+.t9-no i{width:9px;height:9px;border:1.3px solid #1e5aa8;display:inline-block}
+.t9-r{flex:1;padding:9px 11px 8px;font-size:13px;color:#171717;line-height:1.55}
+.t9-r .rd{color:#c02127;font-weight:700}
+.t9-dv{margin-top:5px;font-size:11.5px;color:#2c2c2c;line-height:1.5}
+.t9-dv .sq{color:#1e5aa8;margin-right:2px}
+.t9-dv .pb{display:inline-block;background:#1e5aa8;color:#fff;font-size:9.5px;font-weight:700;border-radius:3px;padding:0 5px;margin:0 3px 0 2px;vertical-align:1px}
+.t9-pf{text-align:center;color:#1e5aa8;font-size:11.5px;font-weight:700;padding:8px 0 10px;background:#fdfbf3}
+.t9-pfind{padding:2px 12px 0}
+/* nav */
+.t9-nav{display:flex;gap:10px;padding:12px 14px 26px}
+.t9-nav button{flex:1;min-height:48px;border-radius:13px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:700}
 .t9-nav button:disabled{opacity:.3}
-.t9-pind{text-align:center;color:rgba(255,255,255,.55);font-size:12px;padding-bottom:10px}
-</style>
-<div class="deck" id="t1900-view" style="background:#141110"><div class="t9-wrap" id="t9-body"></div></div>
+
+/* table-based 2-column layout (robust vs host resets) */
+#t1900-view .t9-tab{width:100% !important;border-collapse:collapse !important;table-layout:fixed !important;display:table !important;background:#fdfbf3 !important}
+#t1900-view .t9-tab tr{display:table-row !important}
+#t1900-view .t9-tab td{display:table-cell !important;vertical-align:top !important}
+#t1900-view td.t9-l{width:37% !important;border-right:1.5px solid #bfe0ee !important;border-bottom:1px solid #bfe0ee !important}
+#t1900-view td.t9-r{border-bottom:1px solid #bfe0ee !important}
+/* --- color/layout overrides vs host app css --- */
+#t1900-view .t9-page{background:#fdfbf3 !important;color:#171717 !important}
+#t1900-view .t9-l .w{color:#10151d !important;font-weight:800 !important}
+#t1900-view .t9-no{color:#1e5aa8 !important}
+#t1900-view .t9-no i{border:1.3px solid #1e5aa8 !important}
+#t1900-view .t9-r{color:#171717 !important;line-height:1.55 !important}
+#t1900-view .t9-r .m{color:#171717 !important}
+#t1900-view .t9-r .rd{color:#c02127 !important;font-weight:700 !important}
+#t1900-view .t9-dv{color:#2c2c2c !important}
+#t1900-view .t9-dv .sq{color:#1e5aa8 !important}
+#t1900-view .t9-dv .pb{background:#1e5aa8 !important;color:#fff !important}
+#t1900-view .t9-hb,#t1900-view .t9-hb *{color:#fff !important}
+#t1900-view .t9-hb{background:#1e5aa8 !important}
+#t1900-view .t9-pill{background:#1e5aa8 !important;color:#fff !important}
+#t1900-view .t9-pf{color:#1e5aa8 !important;background:#fdfbf3 !important}
+#t1900-view .t9-entry{display:flex !important}
+#t1900-view .t9-l{width:37% !important;flex:none !important;border-right:1.5px solid #bfe0ee !important}
+#t1900-view .t9-entry{border-bottom:1px solid #bfe0ee !important}
+#t1900-view .t9-pillrow{background:#fdfbf3 !important}
+#t1900-view .t9-backb{color:#fff !important}
+</style></style>
+<div class="deck" id="t1900-view" style="background:#15130f"><div class="t9-wrap" id="t9-body"></div></div>
 <script>
-/* ===== TARGET1900 module: book-page replica ===== */
-const T9_PART='Part 2 常に試験に出る重要単語 700 語';
-const T9_SEC=14, T9_FIRST_PAGE=348;
-const T9_PAGES=[[{"en": "assure", "pos": "動詞", "ja": ["に自信を持って言う", "を保証する"]}, {"en": "precede", "pos": "動詞", "ja": ["に先行する", "に優先する"]}, {"en": "revive", "pos": "動詞", "ja": ["を復活させる", "復活する"]}, {"en": "compel", "pos": "動詞", "ja": ["に強いる"]}, {"en": "blossom", "pos": "動詞", "ja": ["花が咲く", "発展する", "(果樹の)花", "開花(期)"]}, {"en": "terrify", "pos": "動詞", "ja": ["を怖がらせる", "を脅かす"]}, {"en": "violate", "pos": "動詞", "ja": ["(法律・規則などに)違反する", "を侵害する"]}], [{"en": "compute", "pos": "", "ja": ["(を)計算する", "コンピューターを使う"]}, {"en": "assemble", "pos": "", "ja": ["を集める", "を組み立てる", "集まる"]}, {"en": "worsen", "pos": "", "ja": ["を悪化させる", "悪化する"]}, {"en": "flip", "pos": "", "ja": ["を(ぱっと)裏返す", "を軽くはじく"]}, {"en": "rub", "pos": "", "ja": ["(を)こする", "(〜に)を塗る"]}, {"en": "descend", "pos": "", "ja": ["(を)降りる", "受け継がれる"]}, {"en": "compensate", "pos": "", "ja": ["補償する", "に償う"]}, {"en": "comprise", "pos": "", "ja": ["から成る", "を構成する"]}, {"en": "prevail", "pos": "", "ja": ["普及している", "支配的である", "(〜に)打ち勝つ"]}], [{"en": "utilize", "pos": "", "ja": ["を利用する"]}, {"en": "assert", "pos": "", "ja": ["を主張する"]}, {"en": "strain", "pos": "", "ja": ["に負担をかける", "を緊張させる", "を漉す"]}, {"en": "strive", "pos": "", "ja": ["努力する", "争う"]}, {"en": "dare", "pos": "", "ja": ["あえて［思い切って］…する"]}, {"en": "boast", "pos": "", "ja": ["を誇る", "（を）自慢する"]}, {"en": "startle", "pos": "", "ja": ["をびっくりさせる"]}, {"en": "offend", "pos": "", "ja": ["の気分を害する", "（に）違反する"]}], [{"en": "confine", "pos": "", "ja": ["を限定する", "〔通例受身形で〕閉じ込められる"]}, {"en": "swing", "pos": "", "ja": ["を揺らす", "振る", "揺れる", "(行動に)さっと移る"]}, {"en": "prolong", "pos": "", "ja": ["を長引かせる"]}, {"en": "depict", "pos": "", "ja": ["を描く"]}, {"en": "outline", "pos": "", "ja": ["の要点を述べる", "の輪郭を描く"]}, {"en": "shed", "pos": "", "ja": ["を捨て去る", "(光など)を放つ", "(涙・血)を流す"]}, {"en": "emit", "pos": "", "ja": ["(光・熱など)を出す", "排出する", "(信号)を送る"]}, {"en": "renew", "pos": "", "ja": ["を更新する", "(資源)を再生する"]}], [{"en": "suppress", "pos": "", "ja": ["を抑える", "を抑圧する"]}, {"en": "deceive", "pos": "", "ja": ["をだます"]}, {"en": "manipulate", "pos": "", "ja": ["を（巧みに）操る", "を改ざんする"]}, {"en": "starve", "pos": "", "ja": ["飢える", "（～を）渇望する (for)", "を飢えさせる"]}, {"en": "flee", "pos": "", "ja": ["（から）逃げる"]}, {"en": "whisper", "pos": "", "ja": ["（を）ささやく"]}, {"en": "yell", "pos": "", "ja": ["叫ぶ", "どなる"]}, {"en": "deposit", "pos": "", "ja": ["を置く", "を預ける", "を堆積させる"]}], [{"en": "dose", "pos": "", "ja": ["(薬の1回分の)服用量", "放射線の1回の照射量", "(〜を)投薬する(with)"]}, {"en": "suicide", "pos": "", "ja": ["自殺", "自殺的行為"]}, {"en": "feast", "pos": "", "ja": ["祝宴", "大ごちそう", "楽しみ", "(〜を)飲み食いする(on)", "(〜を)楽しむ(on)"]}, {"en": "cuisine", "pos": "", "ja": ["(独特の)料理", "料理法"]}, {"en": "rumor", "pos": "", "ja": ["うわさ", "とうわさをする"]}, {"en": "proverb", "pos": "", "ja": ["ことわざ(= saying)"]}, {"en": "signature", "pos": "", "ja": ["署名", "特徴"]}, {"en": "formula", "pos": "", "ja": ["方法", "解決策", "公式"]}], [{"en": "epidemic", "pos": "", "ja": ["流行(病)", "蔓延"]}, {"en": "outbreak", "pos": "", "ja": ["発生", "勃発"]}, {"en": "chaos", "pos": "", "ja": ["混沌", "大混乱"]}, {"en": "nightmare", "pos": "", "ja": ["悪夢(のような状況)", "不安感"]}, {"en": "horror", "pos": "", "ja": ["恐怖", "強い嫌悪", "嫌な物[人]"]}, {"en": "cluster", "pos": "", "ja": ["集団", "(植物の)房", "束"]}, {"en": "pollen", "pos": "", "ja": ["花粉"]}, {"en": "hive", "pos": "", "ja": ["ミツバチの巣(箱)", "人の集まる所"]}, {"en": "irrigation", "pos": "", "ja": ["灌漑"]}], [{"en": "quest", "pos": "", "ja": ["探究", "(〜を)探す", "追求する"]}, {"en": "dignity", "pos": "", "ja": ["尊厳", "威厳"]}, {"en": "dignify", "pos": "", "ja": ["威厳をつける"]}, {"en": "criterion", "pos": "", "ja": ["(判断・評価の)基準"]}, {"en": "paradox", "pos": "", "ja": ["逆説", "矛盾"]}, {"en": "paradoxical", "pos": "", "ja": ["逆説的な"]}, {"en": "parliament", "pos": "", "ja": ["(英国などの)議会", "国会議員(団)"]}, {"en": "legislation", "pos": "", "ja": ["法律", "立法"]}, {"en": "legislate", "pos": "", "ja": ["法律を制定する"]}, {"en": "legislative", "pos": "", "ja": ["立法機関の", "立法権のある"]}, {"en": "legislature", "pos": "", "ja": ["立法機関", "州議会"]}, {"en": "agenda", "pos": "", "ja": ["協議事項(リスト)", "議事日程(表)", "(政治上の)課題"]}, {"en": "mainstream", "pos": "", "ja": ["(活動・思潮などの)主流", "大勢", "主流の", "標準的な", "を主流にする"]}, {"en": "troop", "pos": "", "ja": ["(〜s)軍隊", "集団", "集団で進む"]}], [{"en": "tuition", "pos": "", "ja": ["授業料", "個人指導"]}, {"en": "tutor", "pos": "", "ja": ["個人教師", "家庭教師", "個人指導する"]}, {"en": "intake", "pos": "", "ja": ["摂取量", "受け入れ数", "取り入れること"]}, {"en": "spectrum", "pos": "", "ja": ["スペクトル", "（波動・変動の）範囲"]}, {"en": "spectral", "pos": "", "ja": ["スペクトルの", "幽霊のような"]}, {"en": "kidney", "pos": "", "ja": ["腎臓"]}, {"en": "gear", "pos": "", "ja": ["用具（一式）", "器具", "歯車", "ギア", "適合させる"]}, {"en": "geared", "pos": "", "ja": ["～に適合する", "～向きである"]}, {"en": "aisle", "pos": "", "ja": ["（座席間などの）通路"]}, {"en": "grief", "pos": "", "ja": ["深い悲しみ"]}, {"en": "grieve", "pos": "", "ja": ["深く悲しむ"]}, {"en": "destiny", "pos": "", "ja": ["運命"]}, {"en": "destined", "pos": "", "ja": ["運命づけられた"]}, {"en": "skull", "pos": "", "ja": ["頭骨", "頭蓋骨", "頭脳"]}], [{"en": "vivid", "pos": "", "ja": ["鮮やかな", "生き生きとした"]}, {"en": "imperial", "pos": "", "ja": ["帝国の", "皇帝の"]}, {"en": "hostile", "pos": "", "ja": ["敵意のある", "敵の"]}, {"en": "superficial", "pos": "", "ja": ["表面的な"]}, {"en": "scarce", "pos": "", "ja": ["乏しい", "珍しい"]}, {"en": "gross", "pos": "", "ja": ["総計の", "甚だしい", "粗野な"]}, {"en": "inherent", "pos": "", "ja": ["生来の", "本来的に備わっている"]}, {"en": "notable", "pos": "", "ja": ["注目に値する", "著名な"]}], [{"en": "compulsory", "pos": "", "ja": ["義務的な", "強制的な"]}, {"en": "probable", "pos": "", "ja": ["十分にありそうな"]}, {"en": "ambiguous", "pos": "", "ja": ["あいまいな", "多義的な"]}, {"en": "obscure", "pos": "", "ja": ["(世に)知られていない", "不明瞭な", "をあいまいにする", "不明瞭にする"]}, {"en": "skeptical", "pos": "", "ja": ["(〜に)懐疑的な"]}, {"en": "fragile", "pos": "", "ja": ["壊れやすい", "虚弱な"]}, {"en": "static", "pos": "", "ja": ["静的な", "動きのない", "静電気"]}, {"en": "gradual", "pos": "", "ja": ["徐々の", "緩やかな"]}, {"en": "vocal", "pos": "", "ja": ["声の", "発声の", "はっきりものを言う", "ボーカル(パート)", "声楽(曲)", "歌唱"]}], [{"en": "tomb", "pos": "", "ja": ["墓"]}, {"en": "tombstone", "pos": "", "ja": ["墓石", "墓碑"]}, {"en": "monk", "pos": "", "ja": ["修道士", "僧"]}, {"en": "monastery", "pos": "", "ja": ["（男子の）修道院", "僧院"]}, {"en": "worship", "pos": "", "ja": ["崇拝", "礼拝（式）", "賛美", "崇拝する", "礼拝する"]}, {"en": "outstanding", "pos": "", "ja": ["際立った", "未払いの", "未解決の"]}, {"en": "outstandingly", "pos": "", "ja": ["目立って", "際立って"]}, {"en": "unprecedented", "pos": "", "ja": ["前例のない", "空前の"]}, {"en": "precede", "pos": "", "ja": ["に先行する"]}, {"en": "precedent", "pos": "", "ja": ["前例"]}, {"en": "infinite", "pos": "", "ja": ["無限の", "無数の"]}, {"en": "infinity", "pos": "", "ja": ["無限"]}, {"en": "worthwhile", "pos": "", "ja": ["価値がある", "立派な"]}, {"en": "worthless", "pos": "", "ja": ["価値のない"]}, {"en": "indispensable", "pos": "", "ja": ["不可欠な"]}, {"en": "dispense", "pos": "", "ja": ["を分配する", "施す"]}, {"en": "dispense with", "pos": "", "ja": ["～なしですませる"]}]];
-const t9={cur:0};
-function t1900Open(){ document.getElementById('t1900-view').classList.add('show'); t9Sec(); }
+/* ===== TARGET1900: book-page replica ===== */
+const T9_DATA=[{"pill": "動詞編", "words": [{"no": 1301, "word": "assure", "pos": "動詞", "m": ["に自信を持って言う", "を保証する"], "d": [{"word": "assúrance", "pos": "名", "meanings": ["保証", "確信"]}]}, {"no": 1302, "word": "precede", "pos": "動詞", "m": ["に先行する", "に優先する"], "d": [{"word": "precedence", "pos": "名", "meanings": ["先行", "優位"]}, {"word": "precedent", "pos": "名", "meanings": ["先例"]}]}, {"no": 1303, "word": "revive", "pos": "動詞", "m": ["を復活させる", "復活する"], "d": [{"word": "revíval", "pos": "名", "meanings": ["復活", "回復"]}]}, {"no": 1304, "word": "compel", "pos": "動詞", "m": ["に強いる"], "d": [{"word": "compélling", "pos": "形", "meanings": ["やむにやまれない", "説得力のある"]}, {"word": "compúlsion", "pos": "名", "meanings": ["強制", "衝動"]}, {"word": "compúlsory", "pos": "形", "meanings": ["義務的な", "強制的な"]}]}, {"no": 1305, "word": "blossom", "pos": "動詞", "m": ["花が咲く", "発展する"], "d": [{"word": "blossom", "pos": "名", "meanings": ["(果樹の)花", "開花(期)"]}]}, {"no": 1306, "word": "terrify", "pos": "動詞", "m": ["を怖がらせる", "を脅かす"], "d": [{"word": "térrifying", "pos": "形", "meanings": ["恐ろしい"]}, {"word": "térror", "pos": "名", "meanings": ["恐怖", "恐ろしいもの"]}, {"word": "térrorìsm", "pos": "名", "meanings": ["テロ(行為)"]}]}, {"no": 1307, "word": "violate", "pos": "動詞", "m": ["(法律・規則など)に違反する", "を侵害する"], "d": [{"word": "violátion", "pos": "名", "meanings": ["違反(行為)", "侵害"]}]}], "pg": 348}, {"pill": "", "words": [{"no": 1308, "word": "suppress", "pos": "動", "m": ["を抑える", "を抑圧する"], "d": [{"word": "suppression", "pos": "名", "meanings": ["抑圧", "鎮圧"]}, {"word": "suppressive", "pos": "形", "meanings": ["鎮圧する", "抑制する"]}]}, {"no": 1309, "word": "deceive", "pos": "動", "m": ["をだます (≒ take in)"], "d": [{"word": "deception", "pos": "名", "meanings": ["欺瞞", "詐欺"]}, {"word": "deceptive", "pos": "形", "meanings": ["欺瞞的な", "当てにならない"]}, {"word": "deceit", "pos": "名", "meanings": ["欺くこと"]}]}, {"no": 1310, "word": "manipulate", "pos": "動", "m": ["を(巧みに)操る", "を改ざんする"], "d": [{"word": "manipulation", "pos": "名", "meanings": ["操作", "改ざん"]}]}, {"no": 1311, "word": "starve", "pos": "動", "m": ["飢える", "(〜を)渇望する (for)", "を飢えさせる"], "d": [{"word": "starvation", "pos": "名", "meanings": ["餓死", "飢餓"]}]}, {"no": 1312, "word": "flee", "pos": "動", "m": ["(から)逃げる"], "d": []}, {"no": 1313, "word": "whisper", "pos": "動", "m": ["(を)ささやく"], "d": [{"word": "whisper", "pos": "名", "meanings": ["ささやき(声)", "ひそひそ話"]}]}, {"no": 1314, "word": "yell", "pos": "動", "m": ["叫ぶ", "どなる"], "d": [{"word": "yell", "pos": "名", "meanings": ["大声の叫び", "わめき"]}]}, {"no": 1315, "word": "deposit", "pos": "動", "m": ["を置く", "を預ける", "を堆積させる"], "d": [{"word": "deposit", "pos": "名", "meanings": ["保証金", "預金", "堆積(物)"]}, {"word": "depository", "pos": "名", "meanings": ["保管場所", "貯蔵所"]}]}], "pg": 349}, {"pill": "", "words": [{"no": 1316, "word": "confine", "pos": "動詞", "m": ["を限定する", "（通例受身形で）閉じ込められる"], "d": [{"word": "confinement", "pos": "名", "meanings": ["監禁", "制限（されること）"]}, {"word": "confined", "pos": "形", "meanings": ["限られた", "狭い"]}]}, {"no": 1317, "word": "swing", "pos": "動詞", "m": ["を揺らす", "振る", "揺れる", "（行動に）さっと移る"], "d": []}, {"no": 1318, "word": "prolong", "pos": "動詞", "m": ["を長引かせる"], "d": [{"word": "prolonged", "pos": "形", "meanings": ["長引く", "長期の"]}]}, {"no": 1319, "word": "depict", "pos": "動詞", "m": ["を描く"], "d": [{"word": "depiction", "pos": "名", "meanings": ["描写"]}]}, {"no": 1320, "word": "outline", "pos": "動詞", "m": ["の要点を述べる", "の輪郭を描く"], "d": []}, {"no": 1321, "word": "shed", "pos": "動詞", "m": ["を捨て去る", "（光など）を放つ", "（涙・血）を流す"], "d": []}, {"no": 1322, "word": "emit", "pos": "動詞", "m": ["（光・熱など）を出す", "排出する", "（信号などを）送る"], "d": [{"word": "emission", "pos": "名", "meanings": ["放出", "排出"]}]}, {"no": 1323, "word": "renew", "pos": "動詞", "m": ["を更新する", "（資源などを）再生する"], "d": [{"word": "renewal", "pos": "名", "meanings": ["更新"]}, {"word": "renewable", "pos": "形", "meanings": ["再生可能な"]}]}], "pg": 350}, {"pill": "", "words": [{"no": 1324, "word": "utilize", "pos": "動詞", "m": ["を利用する"], "d": [{"word": "utility", "pos": "名", "meanings": ["実用性", "公益事業"]}, {"word": "utilization", "pos": "名", "meanings": ["利用"]}]}, {"no": 1325, "word": "assert", "pos": "動詞", "m": ["を主張する"], "d": [{"word": "assertion", "pos": "名", "meanings": ["主張", "断言"]}, {"word": "assertive", "pos": "形", "meanings": ["はっきり自己主張する"]}]}, {"no": 1326, "word": "strain", "pos": "動詞", "m": ["に負担をかける", "を緊張させる", "を漉す"], "d": []}, {"no": 1327, "word": "strive", "pos": "動詞", "m": ["努力する", "争う"], "d": [{"word": "strife", "pos": "名", "meanings": ["争い", "不和"]}]}, {"no": 1328, "word": "dare", "pos": "動詞", "m": ["あえて［思い切って］…する"], "d": [{"word": "daring", "pos": "形", "meanings": ["大胆な", "思い切った"]}]}, {"no": 1329, "word": "boast", "pos": "動詞", "m": ["を誇る", "（を）自慢する"], "d": []}, {"no": 1330, "word": "startle", "pos": "動詞", "m": ["をびっくりさせる"], "d": [{"word": "startling", "pos": "形", "meanings": ["ショッキングな"]}]}, {"no": 1331, "word": "offend", "pos": "動詞", "m": ["の気分を害する", "（に）違反する"], "d": [{"word": "offensive", "pos": "形", "meanings": ["不快な", "無礼な"]}, {"word": "offense", "pos": "名", "meanings": ["違反", "感情を害すること", "（スポーツの）攻撃"]}]}], "pg": 351}, {"pill": "", "words": [{"no": 1332, "word": "compute", "pos": "動詞", "m": ["(を)計算する", "コンピューターを使う"], "d": [{"word": "còmputátion", "pos": "名", "meanings": ["計算(法)", "計算結果"]}, {"word": "compúting", "pos": "名", "meanings": ["コンピューターの利用[使用]"]}]}, {"no": 1333, "word": "assemble", "pos": "動詞", "m": ["を集める", "を組み立てる", "集まる"], "d": [{"word": "assémbly", "pos": "名", "meanings": ["集団", "組み立て", "議会"]}]}, {"no": 1334, "word": "worsen", "pos": "動詞", "m": ["を悪化させる", "悪化する"], "d": [{"word": "wórsening", "pos": "形/名", "meanings": ["悪化する", "悪化"]}]}, {"no": 1335, "word": "flip", "pos": "動詞", "m": ["を(ぱっと)裏返す", "を軽くはじく"], "d": [{"word": "flip", "pos": "名", "meanings": ["指ではじくこと", "急な動き"]}, {"word": "flip", "pos": "形", "meanings": ["軽薄な", "生意気な"]}]}, {"no": 1336, "word": "rub", "pos": "動詞", "m": ["(を)こする", "(〜に)を塗る"], "d": [{"word": "rub", "pos": "名", "meanings": ["こすること", "マッサージ", "難点"]}]}, {"no": 1337, "word": "descend", "pos": "動詞", "m": ["(を)降りる", "受け継がれる"], "d": [{"word": "descént", "pos": "名", "meanings": ["下降", "血統"]}, {"word": "descéndant", "pos": "名", "meanings": ["子孫"]}]}, {"no": 1338, "word": "compensate", "pos": "動詞", "m": ["補償する", "に償う"], "d": [{"word": "còmpensátion", "pos": "名", "meanings": ["補償(金)"]}]}, {"no": 1339, "word": "comprise", "pos": "動詞", "m": ["から成る", "を構成する"], "d": []}, {"no": 1340, "word": "prevail", "pos": "動詞", "m": ["普及している", "支配的である", "(〜に)打ち勝つ"], "d": [{"word": "prévalence", "pos": "名", "meanings": ["普及", "流行"]}]}], "pg": 352}, {"pill": "名詞編", "words": [{"no": 1341, "word": "guest", "pos": "名", "m": ["客、招待客"], "d": []}, {"no": 1342, "word": "dignity", "pos": "名", "m": ["尊厳", "威厳"], "d": [{"word": "dignify", "pos": "動", "meanings": ["～に威厳をつける"]}]}, {"no": 1343, "word": "criterion", "pos": "名", "m": ["（判断・評価の）基準"], "d": []}, {"no": 1344, "word": "paradox", "pos": "名", "m": ["逆説", "矛盾"], "d": [{"word": "paradoxical", "pos": "形", "meanings": ["逆説的な"]}]}, {"no": 1345, "word": "parliament", "pos": "名", "m": ["（英国などの）議会", "国会議員（団）"], "d": []}, {"no": 1346, "word": "legislation", "pos": "名", "m": ["法律", "立法"], "d": [{"word": "legislate", "pos": "動", "meanings": ["法律を制定する"]}, {"word": "legislative", "pos": "形", "meanings": ["立法機関の", "立法権のある"]}, {"word": "legislature", "pos": "名", "meanings": ["立法機関", "州議会"]}]}, {"no": 1347, "word": "agenda", "pos": "名", "m": ["協議事項（リスト）", "議事日程（表）", "（政治上の）課題"], "d": []}, {"no": 1348, "word": "mainstream", "pos": "名", "m": ["（活動・思想などの）主流", "大勢"], "d": [{"word": "mainstream", "pos": "形", "meanings": ["主流の", "標準的な"]}, {"word": "mainstream", "pos": "動", "meanings": ["～を主流にする"]}]}, {"no": 1349, "word": "troop", "pos": "名", "m": ["（～s）軍隊", "集団"], "d": [{"word": "troop", "pos": "動", "meanings": ["集団で進む"]}]}], "pg": 353}, {"pill": "", "words": [{"no": 1350, "word": "epidemic", "pos": "名", "m": ["流行(病)", "蔓延"], "d": [{"word": "epidemic", "pos": "形", "meanings": ["伝染性の", "流行の"]}, {"word": "pandemic", "pos": "名", "meanings": ["全国[世界]的大流行病"]}]}, {"no": 1351, "word": "outbreak", "pos": "名", "m": ["発生", "勃発"], "d": []}, {"no": 1352, "word": "chaos", "pos": "名", "m": ["混沌", "大混乱"], "d": [{"word": "chaotic", "pos": "形", "meanings": ["混沌とした"]}]}, {"no": 1353, "word": "nightmare", "pos": "名", "m": ["悪夢(のような状況)", "不安感"], "d": []}, {"no": 1354, "word": "horror", "pos": "名", "m": ["恐怖", "強い嫌悪", "嫌な物[人]"], "d": [{"word": "horrible", "pos": "形", "meanings": ["恐ろしい", "実にひどい"]}, {"word": "horrify", "pos": "動", "meanings": ["を怖がらせる"]}]}, {"no": 1355, "word": "cluster", "pos": "名", "m": ["集団", "(植物の)房", "束"], "d": [{"word": "cluster", "pos": "動", "meanings": ["群がる", "を群がらせる"]}]}, {"no": 1356, "word": "pollen", "pos": "名", "m": ["花粉"], "d": [{"word": "pollinate", "pos": "動", "meanings": ["に授粉する"]}]}, {"no": 1357, "word": "hive", "pos": "名", "m": ["ミツバチの巣(箱)", "人の集まる所"], "d": [{"word": "hive", "pos": "動", "meanings": ["(ミツバチ)を巣箱に入れる"]}]}, {"no": 1358, "word": "irrigation", "pos": "名", "m": ["灌漑"], "d": [{"word": "irrigate", "pos": "動", "meanings": ["を灌漑する"]}]}], "pg": 354}, {"pill": "", "words": [{"no": 1359, "word": "dose", "pos": "名詞", "m": ["(薬の1回分の)服用量", "放射線の1回の照射量", "に(～を)投薬する(with)"], "d": []}, {"no": 1360, "word": "suicide", "pos": "名詞", "m": ["自殺", "自殺的行為"], "d": [{"word": "suicidal", "pos": "形", "meanings": ["自殺(行為)の", "自滅的な"]}]}, {"no": 1361, "word": "feast", "pos": "名詞", "m": ["祝宴", "大ごちそう", "楽しみ", "(～を)飲み食いする(on)", "(～を)楽しむ(on)"], "d": []}, {"no": 1362, "word": "cuisine", "pos": "名詞", "m": ["(独特の)料理", "料理法"], "d": []}, {"no": 1363, "word": "rumor", "pos": "名詞", "m": ["うわさ", "とうわさをする"], "d": []}, {"no": 1364, "word": "proverb", "pos": "名詞", "m": ["ことわざ(= saying)"], "d": [{"word": "proverbial", "pos": "形", "meanings": ["ことわざの(ような)"]}]}, {"no": 1365, "word": "signature", "pos": "名詞", "m": ["署名", "特徴", "(人・物の)特徴をよく表した", "特徴的な"], "d": [{"word": "sign", "pos": "動", "meanings": ["(に)署名する"]}]}, {"no": 1366, "word": "formula", "pos": "名詞", "m": ["方法", "解決策", "公式"], "d": [{"word": "formulaic", "pos": "形", "meanings": ["紋切り型の"]}, {"word": "formulate", "pos": "動", "meanings": ["(計画など)をまとめる"]}, {"word": "formulation", "pos": "名", "meanings": ["(計画などの)策定", "体系化"]}]}], "pg": 355}, {"pill": "名詞編", "words": [{"no": 1367, "word": "tuition", "pos": "名", "m": ["授業料（= tuition fees）", "（個人）指導"], "d": [{"word": "tutor", "pos": "名", "meanings": ["個人［家庭］教師"]}, {"word": "tutor", "pos": "動", "meanings": ["（人）に個人指導する"]}]}, {"no": 1368, "word": "intake", "pos": "名", "m": ["摂取量", "受け入れ数", "取り入れること"], "d": []}, {"no": 1369, "word": "spectrum", "pos": "名", "m": ["スペクトル", "（波動・変動の）範囲"], "d": [{"word": "spectral", "pos": "形", "meanings": ["スペクトルの", "幽霊のような"]}]}, {"no": 1370, "word": "kidney", "pos": "名", "m": ["腎臓"], "d": []}, {"no": 1371, "word": "gear", "pos": "名", "m": ["用具（一式）", "器具", "歯車", "ギア"], "d": [{"word": "gear", "pos": "動", "meanings": ["を適合させる"]}]}, {"no": 1372, "word": "aisle", "pos": "名", "m": ["（座席間などの）通路"], "d": []}, {"no": 1373, "word": "grief", "pos": "名", "m": ["深い悲しみ"], "d": [{"word": "grieve", "pos": "動", "meanings": ["深く悲しむ"]}]}, {"no": 1374, "word": "destiny", "pos": "名", "m": ["運命"], "d": [{"word": "destined", "pos": "形", "meanings": ["運命づけられた"]}]}, {"no": 1375, "word": "skull", "pos": "名", "m": ["頭骨", "頭蓋骨", "頭脳"], "d": []}], "pg": 356}, {"pill": "名詞編／形容詞編", "words": [{"no": 1376, "word": "tomb", "pos": "名詞", "m": ["墓"], "d": [{"word": "tombstone", "pos": "名", "meanings": ["墓石", "墓碑"]}]}, {"no": 1377, "word": "monk", "pos": "名詞", "m": ["修道士", "僧"], "d": [{"word": "monastery", "pos": "名", "meanings": ["(男子の)修道院", "僧院"]}]}, {"no": 1378, "word": "worship", "pos": "名詞", "m": ["崇拝", "礼拝(式)", "賛美"], "d": []}, {"no": 1379, "word": "outstanding", "pos": "形容詞", "m": ["際立った", "未払いの", "未解決の"], "d": [{"word": "outstandingly", "pos": "副", "meanings": ["目立って", "際立って"]}]}, {"no": 1380, "word": "unprecedented", "pos": "形容詞", "m": ["前例のない", "空前の"], "d": [{"word": "precede", "pos": "動", "meanings": ["に先行する"]}, {"word": "precedent", "pos": "名", "meanings": ["前例"]}]}, {"no": 1381, "word": "infinite", "pos": "形容詞", "m": ["無限の", "無数の"], "d": [{"word": "infinity", "pos": "名", "meanings": ["無限"]}]}, {"no": 1382, "word": "worthwhile", "pos": "形容詞", "m": ["価値がある", "立派な"], "d": [{"word": "worthless", "pos": "形", "meanings": ["価値のない"]}]}, {"no": 1383, "word": "indispensable", "pos": "形容詞", "m": ["不可欠な"], "d": [{"word": "dispense", "pos": "動", "meanings": ["を分配する", "施す"]}]}], "pg": 357}, {"pill": "", "words": [{"no": 1384, "word": "compulsory", "pos": "形容詞", "m": ["義務的な", "強制的な"], "d": [{"word": "compulsive", "pos": "形", "meanings": ["抗しがたい", "衝動的な"]}, {"word": "compulsion", "pos": "名", "meanings": ["衝動", "強制"]}]}, {"no": 1385, "word": "probable", "pos": "形容詞", "m": ["十分にありそうな"], "d": [{"word": "probability", "pos": "名", "meanings": ["見込み", "確率"]}, {"word": "probably", "pos": "副", "meanings": ["たぶん"]}]}, {"no": 1386, "word": "ambiguous", "pos": "形容詞", "m": ["あいまいな", "多義的な"], "d": [{"word": "ambiguity", "pos": "名", "meanings": ["あいまいさ", "多義性"]}]}, {"no": 1387, "word": "obscure", "pos": "形容詞・動詞", "m": ["(世に)知られていない", "不明瞭な", "をあいまいにする", "不明瞭にする"], "d": [{"word": "obscurity", "pos": "名", "meanings": ["不明瞭", "無名(の人)"]}]}, {"no": 1388, "word": "skeptical", "pos": "形容詞", "m": ["(〜に)懐疑的な"], "d": [{"word": "skepticism", "pos": "名", "meanings": ["懐疑心", "懐疑論"]}, {"word": "skeptic", "pos": "名", "meanings": ["疑い深い人"]}]}, {"no": 1389, "word": "fragile", "pos": "形容詞", "m": ["壊れやすい", "虚弱な"], "d": [{"word": "fragility", "pos": "名", "meanings": ["もろさ", "虚弱"]}]}, {"no": 1390, "word": "static", "pos": "形容詞・名詞", "m": ["静的な", "動きのない", "静電気"], "d": []}, {"no": 1391, "word": "gradual", "pos": "形容詞", "m": ["徐々の", "緩やかな"], "d": [{"word": "gradually", "pos": "副", "meanings": ["徐々に"]}]}, {"no": 1392, "word": "vocal", "pos": "形容詞・名詞", "m": ["声の", "発声の", "はっきりものを言う", "ボーカル(パート)", "声楽(曲)", "歌唱"], "d": [{"word": "vocalist", "pos": "名", "meanings": ["歌手", "ボーカリスト"]}]}], "pg": 358}, {"pill": "", "words": [{"no": 1393, "word": "vivid", "pos": "形", "m": ["鮮やかな", "生き生きとした"], "d": [{"word": "vividly", "pos": "副", "meanings": ["色鮮やかに", "生き生きと"]}]}, {"no": 1394, "word": "imperial", "pos": "形", "m": ["帝国の", "皇帝の"], "d": [{"word": "imperialism", "pos": "名", "meanings": ["帝国主義"]}, {"word": "empire", "pos": "名", "meanings": ["帝国", "帝政(期)"]}, {"word": "emperor", "pos": "名", "meanings": ["皇帝", "天皇"]}]}, {"no": 1395, "word": "hostile", "pos": "形", "m": ["敵意のある", "敵の"], "d": [{"word": "hostility", "pos": "名", "meanings": ["敵意"]}]}, {"no": 1396, "word": "superficial", "pos": "形", "m": ["表面的な"], "d": [{"word": "superficiality", "pos": "名", "meanings": ["表面的なこと"]}]}, {"no": 1397, "word": "scarce", "pos": "形", "m": ["乏しい", "珍しい"], "d": [{"word": "scarcity", "pos": "名", "meanings": ["不足", "欠乏"]}, {"word": "scarcely", "pos": "副", "meanings": ["ほとんど〜ない"]}]}, {"no": 1398, "word": "gross", "pos": "形", "m": ["総計の", "甚だしい", "粗野な"], "d": []}, {"no": 1399, "word": "inherent", "pos": "形", "m": ["生来の", "本来的に備わっている"], "d": [{"word": "inherence", "pos": "名", "meanings": ["本来性", "生得"]}, {"word": "inhere", "pos": "動", "meanings": ["(〜に)本来備わる(in)"]}]}, {"no": 1400, "word": "notable", "pos": "形", "m": ["注目に値する", "著名な"], "d": [{"word": "note", "pos": "動", "meanings": ["に注意する", "注目する"]}]}], "pg": 359}];
+const t9={cur:0,x:null};
+function t1900Open(){ document.getElementById('t1900-view').classList.add('show'); t9Sec() }
 function t9Close(){ document.getElementById('t1900-view').classList.remove('show') }
 function t9Sec(){
-  const total=T9_PAGES.reduce(function(a,p){ return a+p.length },0);
+  const total=T9_DATA.reduce(function(a,p){ return a+p.words.length },0);
   document.getElementById('t9-body').innerHTML=
-   '<div class="t9-top"><button class="t9-back" onclick="t9Close()">←</button><div class="t9-brand">TARGET<em>1900</em></div></div>'+
-   '<div class="t9-seccard"><div class="n">SECTION '+T9_SEC+'</div><h3>常に試験に出る重要単語</h3>'+
-   '<div class="d">'+T9_PART+'<br>単語番号 1301〜1400 ／ ページ '+T9_FIRST_PAGE+'〜'+(T9_FIRST_PAGE+T9_PAGES.length-1)+'</div>'+
-   '<div class="t9-mini"><div><b>'+total+'</b><span>収録語</span></div><div><b>'+T9_PAGES.length+'</b><span>ページ</span></div><div><b>1301</b><span>開始番号</span></div></div>'+
-   '<button class="t9-cta" onclick="t9PageOpen(0)">📄 本のページを開く</button></div>';
+   '<div class="t9-top"><button class="t9-backb" onclick="t9Close()">← 戻る</button><div class="t9-brand">TARGET<em>1900</em></div></div>'+
+   '<div class="t9-seccard"><div class="n">SECTION 14</div><h3>常に試験に出る重要単語</h3>'+
+   '<div class="d">Part 2 常に試験に出る重要単語 700 語<br>単語番号 1301〜1400 ／ ページ 348〜'+(347+T9_DATA.length)+'</div>'+
+   '<div class="t9-mini"><div><b>'+total+'</b><span>収録語</span></div><div><b>'+T9_DATA.length+'</b><span>ページ</span></div><div><b>1301</b><span>開始番号</span></div></div>'+
+   '<button class="t9-cta" onclick="t9PageOpen(0)">本のページを開く</button></div>';
   document.getElementById('t1900-view').scrollTop=0;
 }
 function t9EntryHTML(w){
-  return '<div class="t9-entry"><span class="w">'+w.en+'</span>'+(w.pos?'<span class="p">〔'+w.pos+'〕</span>':'')+
-         '<div class="m">'+w.ja.join('、')+'</div></div>';
+  const m=(w.m||[]).map(function(x,i){ return i==0?'<span class="rd">'+x+'</span>':x }).join('；');
+  const dv=(w.d||[]).map(function(d){ return '<div class="dv"><span class="sq">□</span>'+d.word+'<span class="pb">'+(d.pos||'')+'</span>'+((d.meanings||[]).join('、'))+'</div>' }).join('');
+  return '<tr><td class="t9-l"><div class="w">'+w.word+'</div><div class="no"><i></i><i></i>'+w.no+'</div></td>'+
+         '<td class="t9-r"><div class="m">'+m+'</div>'+dv+'</td></tr>';
 }
 function t9PageHTML(i){
-  const p=T9_PAGES[i], pg=T9_FIRST_PAGE+i;
-  return '<div class="t9-ph"><span><b>'+T9_PART+'</b></span><span>Section '+T9_SEC+'</span></div>'+
-    p.map(t9EntryHTML).join('')+'<div class="t9-pf">— '+pg+' —</div>';
+  const p=T9_DATA[i];
+  return '<div class="t9-hb"><div class="r1"><b>Part 2 常に試験に出る重要単語 700 語</b><span>Section 14</span></div><div class="r2">単語番号 1301 〜 1400</div></div>'+
+   (p.pill?'<div class="t9-pillrow"><span class="t9-pill">'+p.pill+'</span></div>':'')+
+   '<table class="t9-tab">'+p.words.map(t9EntryHTML).join('')+'</table>'+'<div class="t9-pf">― '+p.pg+' ―</div>';
 }
 function t9PageOpen(i,anim){
   t9.cur=i;
   const b=document.getElementById('t9-body');
-  b.innerHTML='<div class="t9-top"><button class="t9-back" onclick="t9Sec()">←</button><div class="t9-brand">TARGET<em>1900</em></div><div style="margin-left:auto;font-size:12px;color:rgba(255,255,255,.6)">Section '+T9_SEC+'</div></div>'+
+  b.innerHTML='<div class="t9-top"><button class="t9-backb" onclick="t9Sec()">← 戻る</button><div class="t9-brand">TARGET<em>1900</em></div><div class="t9-meta">'+T9_DATA[i].pg+' ページ</div></div>'+
    '<div class="t9-stage"><div class="t9-page'+(anim?' '+anim:'')+'" id="t9-page">'+t9PageHTML(i)+'</div></div>'+
-   '<div class="t9-nav"><button onclick="t9Go(-1)"'+(i<=0?' disabled':'')+' style="transform:scaleX(-1)">➤</button><button onclick="t9Go(1)"'+(i>=T9_PAGES.length-1?' disabled':'')+'>➤</button></div>'+
-   '<div class="t9-pind">'+(i+1)+' / '+T9_PAGES.length+' ページ</div>';
+   '<div class="t9-nav"><button onclick="t9Go(-1)"'+(i<=0?' disabled':'')+' style="transform:scaleX(-1)">➤</button><button onclick="t9Go(1)"'+(i>=T9_DATA.length-1?' disabled':'')+'>➤</button></div>'+
+   '<div class="t9-pfind" style="text-align:center;color:rgba(255,255,255,.55);font-size:12px;padding-bottom:8px">'+(i+1)+' / '+T9_DATA.length+' ページ（左右スワイプでめくれる）</div>';
   const pg=document.getElementById('t9-page');
   pg.addEventListener('touchstart',t9TS,{passive:true}); pg.addEventListener('touchend',t9TE,{passive:true});
   document.getElementById('t1900-view').scrollTop=0;
@@ -6033,7 +6073,7 @@ function t9PageOpen(i,anim){
 function t9TS(e){ t9.x=e.touches[0].clientX }
 function t9TE(e){ if(t9.x==null) return; const dx=e.changedTouches[0].clientX-t9.x; t9.x=null; if(dx<-45) t9Go(1); else if(dx>45) t9Go(-1) }
 function t9Go(d){
-  const n=t9.cur+d; if(n<0||n>=T9_PAGES.length) return;
+  const n=t9.cur+d; if(n<0||n>=T9_DATA.length) return;
   const pg=document.getElementById('t9-page'); if(!pg){ t9PageOpen(n); return }
   pg.classList.add(d>0?'anim-out-l':'anim-out-r');
   setTimeout(function(){ t9PageOpen(n,d>0?'anim-in-l':'anim-in-r') },270);
@@ -6045,7 +6085,7 @@ function t9Go(d){
     if(!anchor){ home.querySelectorAll('.card').forEach(function(el){ if(!anchor&&/教科一覧/.test(el.textContent.slice(0,30))) anchor=el }) }
     const hero=document.createElement('div');
     hero.className='t9-hero'; hero.id='t9-hero'; hero.onclick=t1900Open;
-    hero.innerHTML='<div><div class="t9-logo">TARGET<span>1900</span></div><div class="sub">Section '+T9_SEC+' · タップして開く</div></div>';
+    hero.innerHTML='<div><div class="t9-logo">TARGET<span>1900</span></div><div class="sub">Section 14 · タップして開く</div></div>';
     if(anchor) anchor.parentNode.insertBefore(hero,anchor); else home.insertBefore(hero,home.firstChild);
   }
   const _sv=window.switchView;
