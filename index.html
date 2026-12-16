@@ -568,7 +568,15 @@ html.fo-locked,html.fo-locked body{overscroll-behavior:none}
 .wm-hit b{font-size:14px}
 .wm-hit .wm-k{margin-left:6px;font-size:11px;color:#fff;background:#6b8aa5;border-radius:6px;padding:1px 6px}
 .wm-hit p{margin:3px 0 0;font-size:12px;color:#4a5b6b}
-.wm-hit-none{font-size:12px;color:#7a8894;padding:6px 2px}</style>
+.wm-hit-none{font-size:12px;color:#7a8894;padding:6px 2px}/* WORLD MAP country cards */
+.wm-ccard{border:1px solid rgba(140,160,210,.35);border-radius:10px;padding:10px 12px;margin:6px 0;background:rgba(40,52,88,.25)}
+.wm-cch{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wm-cch b{font-size:15px}
+.wm-cbtn{background:#3d6dd8;color:#fff;border:none;border-radius:8px;padding:4px 10px;cursor:pointer;font-size:12px;white-space:nowrap}
+.wm-crow{display:flex;gap:8px;margin-top:6px;font-size:12.5px;line-height:1.55}
+.wm-crow span{flex:0 0 84px;color:#8fa3d0;font-weight:700}
+.wm-crow p{margin:0}
+</style>
 <style id="gm-theme">
 /* ============ デザイン編集ページ ============ */
 .ds-swatch{width:46px;height:30px;border-radius:9px;border:1px solid var(--line);flex:0 0 auto}
@@ -3350,20 +3358,10 @@ const WM_TOPS=[["chishi","地誌"],["stats","統計"],["plate","プレート"],[
 let wmTop="stats",wmQ="",gmK=1;
 const PX=lon=>(lon+180)*1000/360,PY=lat=>(90-lat)*500/180;
 function wmEsc2(t){return (t||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;")}
-const WM_COLS_CLIM={rf:["熱帯雨林","#d84b3f"],sav:["サバンナ","#e79a3c"],dry:["乾燥帯","#e8cf58"],tem:["温帯","#5f9e4f"],col:["冷帯（亜寒帯）","#588fb8"],ice:["寒帯（ツンドラ・氷雪）","#c9d4de"],alp:["高山","#8d6e52"]};
+const WM_COLS_CLIM={rf:["熱帯雨林","#1e7a2e"],sav:["サバンナ","#7cc35a"],des:["砂漠","#f2d43c"],step:["ステップ（草原）","#e8912d"],tem:["温帯","#c2e08a"],med:["地中海性気候","#ef7fb5"],col:["冷帯（亜寒帯）","#7fb8e8"],ice:["寒帯（ツンドラ・氷雪）","#5f6fd8"],alp:["高山","#9a7ab8"]};
+const WM_CLIM_ISO={JPN:"tem",CHN:"tem",KOR:"tem",PRK:"tem",TWN:"sav",MNG:"step",IDN:"rf",MYS:"rf",PHL:"sav",THA:"sav",VNM:"sav",MMR:"sav",KHM:"sav",LAO:"sav",SGP:"rf",TLS:"rf",BRN:"rf",IND:"sav",PAK:"des",BGD:"sav",LKA:"rf",NPL:"alp",BTN:"alp",AFG:"des",MDV:"sav",KAZ:"step",UZB:"des",TKM:"des",KGZ:"alp",TJK:"alp",IRN:"des",IRQ:"des",SAU:"des",YEM:"des",OMN:"des",ARE:"des",QAT:"des",KWT:"des",BHR:"des",ISR:"med",LBN:"med",SYR:"des",JOR:"des",TUR:"med",GEO:"tem",ARM:"tem",AZE:"step",CYP:"med",RUS:"col",UKR:"step",POL:"tem",DEU:"tem",FRA:"tem",GBR:"tem",IRL:"tem",ITA:"med",ESP:"med",PRT:"med",GRC:"med",NLD:"tem",BEL:"tem",CHE:"tem",AUT:"tem",CZE:"tem",SVK:"tem",HUN:"tem",ROU:"tem",BGR:"tem",SRB:"tem",HRV:"med",SVN:"med",BIH:"med",ALB:"med",MKD:"med",MNE:"med",DNK:"tem",SWE:"tem",NOR:"tem",FIN:"tem",EST:"tem",LVA:"tem",LTU:"tem",BLR:"tem",MDA:"step",ISL:"ice",LUX:"tem",MLT:"med",EGY:"des",LBY:"des",TUN:"med",DZA:"des",MAR:"med",MRT:"des",MLI:"des",NER:"des",TCD:"des",SDN:"des",SSD:"sav",SEN:"sav",GMB:"sav",GNB:"sav",GIN:"sav",SLE:"sav",LBR:"sav",CIV:"sav",GHA:"sav",TGO:"sav",BEN:"sav",NGA:"sav",CMR:"sav",CAF:"sav",ETH:"sav",ERI:"des",DJI:"des",SOM:"des",KEN:"sav",UGA:"sav",RWA:"sav",BDI:"sav",TZA:"sav",COD:"rf",COG:"rf",GAB:"rf",GNQ:"rf",AGO:"sav",ZMB:"sav",MWI:"sav",MOZ:"sav",ZWE:"sav",BWA:"des",NAM:"des",ZAF:"sav",LSO:"sav",SWZ:"sav",MDG:"sav",ATA:"ice",USA:"tem",CAN:"col",MEX:"des",GTM:"sav",HND:"sav",SLV:"sav",NIC:"sav",CRI:"sav",PAN:"rf",CUB:"sav",HTI:"sav",DOM:"sav",JAM:"sav",TTO:"sav",BLZ:"sav",BRA:"rf",COL:"sav",VEN:"sav",GUY:"sav",SUR:"rf",ECU:"alp",PER:"des",BOL:"alp",PRY:"step",CHL:"med",ARG:"step",URY:"tem",AUS:"des",NZL:"tem",PNG:"rf",FJI:"sav",SLB:"rf",VUT:"rf",NCL:"sav"};
 const WM_COLS_SOIL={lat:["ラテライト（熱帯の赤い土）","#c25b3f"],sav:["サバンナ赤色土","#d98b45"],des:["デシェチ（砂漠の土）","#e3cf7a"],che:["チェルノゼーム（黒い土・穀倉地帯）","#4a4640"],brf:["褐色森林土（温帯の森）","#8a6a4f"],pod:["ポドゾル（針葉樹林）","#9aa7b1"],tun:["ツンドラ土","#cfd8de"],mtn:["山地の未熟な土","#8d6e52"]};
-const WM_CLIM=[
-["ice",-180,180,66,90],["col",-180,180,50,66],["tem",-180,180,23.5,50],["tem",-180,180,-50,-23.5],["sav",-180,180,12,23.5],["sav",-180,180,-23.5,-12],["rf",-180,180,-12,12],
-["tem",-10,30,45,62],["ice",-60,-22,60,83],["ice",-180,180,-90,-64],
-["alp",74,100,27,39],["alp",-73,-62,-38,8],["alp",-122,-104,34,60],["alp",5,17,43,48],["alp",38,50,40,45],
-["dry",-16,34,16,31],["dry",34,60,11,30],["dry",44,64,22,36],["dry",66,78,20,29],["dry",46,92,35,50],["dry",88,120,36,48],["dry",11,27,-33,-13],["dry",113,146,-33,-18],["dry",-72,-68,-28,-15],["dry",-120,-103,27,41],["dry",39,50,2,12],
-["col",-76,-62,-55,-44]];
-const WM_SOIL=[
-["tun",-180,180,66,90],["pod",-180,180,50,66],["brf",-180,180,23.5,50],["brf",-180,180,-50,-23.5],["sav",-180,180,12,23.5],["sav",-180,180,-23.5,-12],["lat",-180,180,-12,12],
-["brf",-10,30,45,62],["tun",-60,-22,60,83],["tun",-180,180,-90,-64],
-["mtn",74,100,27,39],["mtn",-73,-62,-38,8],["mtn",-122,-104,34,60],["mtn",5,17,43,48],
-["des",-16,34,16,31],["des",34,60,11,30],["des",44,64,22,36],["des",66,78,20,29],["des",46,92,35,50],["des",88,120,36,48],["des",11,27,-33,-13],["des",113,146,-33,-18],["des",-72,-68,-28,-15],["des",-120,-103,27,41],["des",39,50,2,12],
-["che",28,78,44,56],["che",-108,-92,42,55],["che",-66,-54,-41,-30],["che",120,136,42,50]];
+const WM_SOIL_ISO={JPN:"brf",CHN:"brf",KOR:"brf",PRK:"brf",TWN:"sav",MNG:"des",IDN:"lat",MYS:"lat",PHL:"sav",THA:"sav",VNM:"sav",MMR:"sav",KHM:"sav",LAO:"sav",SGP:"lat",TLS:"lat",BRN:"lat",IND:"sav",PAK:"des",BGD:"sav",LKA:"lat",NPL:"mtn",BTN:"mtn",AFG:"des",KAZ:"che",UZB:"des",TKM:"des",KGZ:"mtn",TJK:"mtn",IRN:"des",IRQ:"des",SAU:"des",YEM:"des",OMN:"des",ARE:"des",QAT:"des",KWT:"des",ISR:"des",LBN:"des",SYR:"des",JOR:"des",TUR:"brf",GEO:"brf",ARM:"brf",AZE:"brf",RUS:"pod",UKR:"che",POL:"brf",DEU:"brf",FRA:"brf",GBR:"brf",IRL:"brf",ITA:"brf",ESP:"brf",PRT:"brf",GRC:"brf",NLD:"brf",BEL:"brf",CHE:"brf",AUT:"brf",CZE:"brf",SVK:"brf",HUN:"che",ROU:"che",BGR:"brf",SRB:"brf",HRV:"brf",SVN:"brf",BIH:"brf",ALB:"brf",MKD:"brf",MNE:"brf",DNK:"brf",SWE:"pod",NOR:"pod",FIN:"pod",EST:"pod",LVA:"pod",LTU:"pod",BLR:"pod",MDA:"che",ISL:"tun",EGY:"des",LBY:"des",TUN:"des",DZA:"des",MAR:"des",MRT:"des",MLI:"des",NER:"des",TCD:"des",SDN:"des",SSD:"sav",SEN:"sav",GMB:"sav",GNB:"sav",GIN:"sav",SLE:"sav",LBR:"sav",CIV:"sav",GHA:"sav",TGO:"sav",BEN:"sav",NGA:"sav",CMR:"sav",CAF:"sav",ETH:"sav",ERI:"des",DJI:"des",SOM:"des",KEN:"sav",UGA:"sav",RWA:"sav",BDI:"sav",TZA:"sav",COD:"lat",COG:"lat",GAB:"lat",GNQ:"lat",AGO:"sav",ZMB:"sav",MWI:"sav",MOZ:"sav",ZWE:"sav",BWA:"des",NAM:"des",ZAF:"sav",LSO:"sav",SWZ:"sav",MDG:"sav",ATA:"tun",USA:"che",CAN:"pod",MEX:"des",GTM:"sav",HND:"sav",SLV:"sav",NIC:"sav",CRI:"sav",PAN:"lat",CUB:"sav",HTI:"sav",DOM:"sav",JAM:"sav",TTO:"sav",BLZ:"sav",BRA:"lat",COL:"sav",VEN:"sav",GUY:"sav",SUR:"lat",ECU:"mtn",PER:"des",BOL:"mtn",PRY:"che",CHL:"des",ARG:"che",URY:"che",AUS:"des",NZL:"brf",PNG:"lat",FJI:"sav",SLB:"lat",VUT:"lat"};
 const WM_PLATES={lines:[
 {t:"c",pts:[[165,54],[172,52],[181,52],[188,52],[196,54],[205,57],[215,58],[232,52],[240,49]]},
 {t:"c",pts:[[156,49],[148,45],[143,42],[141,38],[140,34],[141,30],[142,25],[145,18],[146,12],[147,10]]},
@@ -3394,6 +3392,23 @@ const WM_PLATES={lines:[
 {t:"t",pts:[[-86,19],[-80,19],[-73,19]]},
 {t:"t",pts:[[-132,52],[-130,56],[-128,59]]}],
 labels:[["太平洋プレート",-175,-5],["北米プレート",-100,50],["南米プレート",-60,-15],["ユーラシアプレート",80,50],["アフリカプレート",20,2],["インド・オーストラリアプレート",112,-27],["南極プレート",60,-75],["ナスカプレート",-95,-20],["フィリピン海プレート",135,20],["アラビアプレート",46,23],["ココスプレート",-102,8],["カリブプレート",-70,17]]};
+const WM_PLATE_POLY=[
+{k:"太平洋プレート",c:"#f2e8b0",p:[[-142,60],[-135,52],[-150,40],[-160,25],[-178,5],[-165,-15],[178,-30],[168,-42],[155,-50],[162,-30],[172,-10],[178,10],[165,25],[155,40],[165,52]]},
+{k:"ユーラシアプレート",c:"#b5d6a0",p:[[-10,36],[0,50],[10,55],[30,60],[60,70],[100,75],[140,72],[170,68],[179,65],[170,60],[160,55],[143,42],[135,35],[122,25],[110,20],[97,8],[95,15],[80,20],[70,25],[57,25],[45,38],[35,36],[28,36],[20,36],[10,38],[0,36]]},
+{k:"北アメリカプレート",c:"#c8a678",p:[[-168,66],[-160,72],[-120,72],[-80,74],[-60,60],[-52,47],[-67,45],[-75,35],[-82,25],[-97,18],[-105,22],[-115,30],[-125,40],[-135,58],[-155,58]]},
+{k:"南アメリカプレート",c:"#cfc0e0",p:[[-77,8],[-60,10],[-50,0],[-35,-8],[-40,-22],[-58,-40],[-72,-54],[-75,-45],[-72,-30],[-70,-18],[-80,-5]]},
+{k:"アフリカプレート",c:"#f0c0bc",p:[[-18,15],[-10,30],[0,36],[10,37],[25,32],[35,30],[43,11],[51,10],[40,-5],[40,-15],[35,-25],[28,-34],[18,-34],[12,-18],[8,0],[-8,5]]},
+{k:"オーストラリアプレート",c:"#ecd9b0",p:[[113,-22],[114,-34],[129,-32],[141,-38],[150,-37],[153,-25],[143,-11],[135,-12],[130,-8],[122,-14]]},
+{k:"インドプレート",c:"#f0c98f",p:[[68,24],[72,21],[80,13],[88,21],[92,26],[80,30],[72,32]]},
+{k:"南極プレート",c:"#bfe0ec",p:[[-180,-63],[-120,-63],[-60,-63],[0,-63],[60,-63],[120,-63],[180,-63],[180,-90],[-180,-90]]},
+{k:"フィリピン海プレート",c:"#eec0d8",p:[[122,22],[128,20],[135,25],[142,32],[140,38],[132,34],[125,28]]},
+{k:"アラビアプレート",c:"#e8d4a0",p:[[35,30],[48,30],[57,25],[60,22],[52,13],[43,12],[36,25]]},
+{k:"ナスカプレート",c:"#d8c8e8",p:[[-85,-5],[-75,-15],[-72,-30],[-75,-45],[-85,-50],[-95,-40],[-95,-15]]},
+{k:"ココスプレート",c:"#e8b8a0",p:[[-105,8],[-95,5],[-88,2],[-92,-6],[-102,-8],[-108,0]]},
+{k:"カリブプレート",c:"#b8d8c8",p:[[-88,18],[-75,20],[-62,15],[-65,11],[-75,8],[-83,10],[-88,15]]},
+{k:"スコシアプレート",c:"#c8d8e8",p:[[-75,-55],[-60,-54],[-45,-58],[-35,-56],[-40,-60],[-60,-62]]},
+{k:"ファン・デ・フーカプレート",c:"#e0d0b8",p:[[-130,45],[-125,47],[-122,46],[-127,43]]}];
+const WM_PLATE_LABELS=[["ユーラシアプレート",80,55],["北アメリカプレート",-100,55],["南アメリカプレート",-60,-20],["アフリカプレート",20,5],["太平洋プレート",-160,-10],["オーストラリアプレート",133,-24],["インドプレート",78,20],["南極プレート",10,-74],["アラビアプレート",47,20],["フィリピン海プレート",152,30,133,28],["ナスカプレート",-108,-30,-82,-25],["ココスプレート",-125,-4,-97,-2],["カリブプレート",-60,25,-74,15],["スコシアプレート",-25,-70,-55,-57],["ファン・デ・フーカプレート",-148,36,-126,45]];
 const WM_GAZ=[
 ["ヒマラヤ山脈","山脈",86,28,"インド・オーストラリアプレートがユーラシアプレートにぶつかり隆起。最高峰はエベレスト（8,849m）。"],
 ["アンデス山脈","山脈",-68,-20,"世界最長の山脈。ナスカプレートの沈み込みで形成。"],
@@ -3500,12 +3515,24 @@ else if(t==="c"){out.push(arrow(x+nx*o,y+ny*o,-nx,-ny),arrow(x-nx*o,y-ny*o,nx,ny
 else{out.push(arrow(x+nx*o*.5,y+ny*o*.5,dx,dy),arrow(x-nx*o*.5,y-ny*o*.5,-dx,-dy))}}
 return out.join("")}
 function wmPlateApply(){wmResetLand("#ece7dc");const k=window.gmK||1;let h="";
-for(const ln of WM_PLATES.lines){const col=ln.t==="c"?"#d43f3a":ln.t==="d"?"#2f7fd1":"#e8a33d";const pts=ln.pts.map(p=>[PX(p[0]),PY(p[1])]);
-h+='<polyline points="'+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" opacity=".9"'+(ln.t==="t"?' stroke-dasharray="7 5"':'')+'></polyline>';
-h+=wmArrows(pts,col,ln.t,k)}
-for(const b of WM_PLATES.labels)h+='<text x="'+PX(b[1])+'" y="'+PY(b[2])+'" text-anchor="middle" font-size="'+Math.max(9,13/k)+'" font-weight="700" fill="#1b4b7a" stroke="#fff" stroke-width="'+(3/k)+'" paint-order="stroke">'+b[0]+"</text>";
-document.getElementById("gm-marks").innerHTML=h;
-wmLegend('<span><i style="background:#d43f3a"></i>収束境界（ぶつかる・沈み込む）</span><span><i style="background:#2f7fd1"></i>発散境界（海嶺・地溝帯）</span><span><i style="background:#e8a33d"></i>すれ違い境界</span><span class="gm-lg-note">矢印はプレートの動く向き。プレート名は地図上の青字。範囲は概略。</span>')}
+for(const pl of WM_PLATE_POLY){h+='<polygon points="'+pl.p.map(q=>PX(q[0]).toFixed(1)+","+PY(q[1]).toFixed(1)).join(" ")+'" fill="'+pl.c+'" fill-opacity=".5" stroke="none"></polygon>'}
+for(const ln of WM_PLATES.lines){const pts=ln.pts.map(p=>[PX(p[0]),PY(p[1])]);h+='<polyline points="'+pts.map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ")+'" fill="none" stroke="#222" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"></polyline>'}
+for(const ln of WM_PLATES.lines)h+=wmPlateArrows(ln,k);
+for(const L of WM_PLATE_LABELS){const x=PX(L[1]),y=PY(L[2]);if(L.length>3){const lx=PX(L[3]),ly=PY(L[4]);h+='<line x1="'+lx+'" y1="'+ly+'" x2="'+x+'" y2="'+y+'" stroke="#222" stroke-width="1" vector-effect="non-scaling-stroke"></line>'+wmPlabel(L[0],lx,ly)}else h+=wmPlabel(L[0],x,y)}
+document.getElementById("gm-circles").innerHTML=h;
+wmLegend('<span><i style="background:#e02020"></i>発散境界（赤い矢印：2枚が離れる）</span><span><i style="background:#2255dd"></i>収束境界（青い矢印：ぶつかり沈み込む）</span><span><i style="background:#1a8a4a"></i>すれ違い境界（緑の矢印）</span><span class="gm-lg-note">プレートの範囲・境界は概略です。</span>')}
+function wmPlabel(t,x,y){return '<text x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" font-size="11" font-weight="700" fill="#111" stroke="#fff" stroke-width="3" paint-order="stroke" text-anchor="middle">'+t+'</text>'}
+function wmPlateArrows(ln,k){const pts=ln.pts.map(p=>[PX(p[0]),PY(p[1])]);let out="";const F=[0.55,1.4,2.25];
+const tri=(x,y,dx,dy,col)=>{const s2=7/k,bx=x-dx*s2,by=y-dy*s2,px=-dy*3.6/k,py=dx*3.6/k;return '<path d="M'+x.toFixed(1)+" "+y.toFixed(1)+" L"+(bx+px).toFixed(1)+" "+(by+py).toFixed(1)+" L"+(bx-px).toFixed(1)+" "+(by-py).toFixed(1)+' Z" fill="'+col+'"></path>'};
+const arr=(x,y,dx,dy,col)=>'<line x1="'+x.toFixed(1)+'" y1="'+y.toFixed(1)+'" x2="'+(x+dx*8/k).toFixed(1)+'" y2="'+(y+dy*8/k).toFixed(1)+'" stroke="'+col+'" stroke-width="2" vector-effect="non-scaling-stroke"></line>'+tri(x+dx*8/k,y+dy*8/k,dx,dy,col);
+let tot=0;const seg=[];for(let i=1;i<pts.length;i++){seg.push(Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));tot+=seg[i-1]}if(!tot)return"";
+const at=f=>{let d=f*tot;for(let i=0;i<seg.length;i++){if(d<=seg[i]){const q=d/(seg[i]||1);const x=pts[i][0]+(pts[i+1][0]-pts[i][0])*q,y=pts[i][1]+(pts[i+1][1]-pts[i][1])*q,L=seg[i]||1;return[x,y,(pts[i+1][0]-pts[i][0])/L,(pts[i+1][1]-pts[i][1])/L]}d-=seg[i]}return null};
+if(ln.t==="d"){const col="#e02020";for(const f of F){const p=at(f);if(!p)continue;const nx=-p[3],ny=p[2];out+=arr(p[0],p[1],nx,ny,col)+arr(p[0],p[1],-nx,-ny,col)}}
+else if(ln.t==="c"){const col="#2255dd";for(const f of F){const p=at(f);if(!p)continue;out+=arr(p[0],p[1],p[2],p[3],col)}}
+else{const col="#1a8a4a";for(const f of F){const p=at(f);if(!p)continue;out+=arr(p[0],p[1],p[2],p[3],col)+arr(p[0],p[1],-p[2],-p[3],col)}}
+return out}
+function wmLayerIsoApply(map,cols,note){wmResetLand("#e2e7ec");const svg=document.getElementById("gm-svg");if(svg){for(const p of svg.querySelectorAll("#gm-fills path")){const iso=p.dataset.iso;let cat=map[iso];if(!cat){try{const b=p.getBBox();const lat=90-((b.y+b.height/2)/GEO_BUNDLE.geo.h)*180;cat=Math.abs(lat)>55?"col":lat>30?"tem":lat>12?"sav":lat>-12?"rf":lat>-30?"sav":lat>-50?"tem":"col"}catch(e){cat=""}}p.style.fill=(cols[cat]||["","#e2e7ec"])[1]}}
+wmLegend(Object.keys(cols).map(k2=>'<span><i style="background:'+cols[k2][1]+'"></i>'+cols[k2][0]+"</span>").join("")+'<span class="gm-lg-note">'+note+"</span>")}
 function wmFactBody(f){return f.body||f.txt||f.text||f.detail||f.summary||f.desc||f.note||""}
 let WM_HITS=[];
 function wmPlot(items,focus){const k=window.gmK||1,el=document.getElementById("gm-marks");if(!el)return;let h="";
@@ -3522,12 +3549,56 @@ const ql=wmQ.toLowerCase();
 const gz=WM_GAZ.filter(f=>(f[0]+f[1]+f[4]).toLowerCase().includes(ql)).slice(0,10);
 const facts=(geoAtlasData.facts||[]).filter(f=>((f.place||"")+(f.theme||"")+((f.tags||[]).join(""))+wmFactBody(f)).toLowerCase().includes(ql)).slice(0,10);
 WM_HITS=gz;
+const cn=wmCountryHits(wmQ);
 const isoOf=n=>{n=(n||"").trim();for(const iso in GEO_BUNDLE.geo.c){const nm=GEO_BUNDLE.geo.c[iso].n;if(nm===n||(nm&&n.indexOf(nm)>=0))return iso}return null};
-box.innerHTML=(gz.length?'<div class="wm-rhead">地形・自然（地図に表示）</div>'+gz.map((f,i)=>'<button class="wm-hit" onclick="wmFocus('+i+')"><b>'+f[0]+'</b><span class="wm-k">'+f[1]+"</span><p>"+f[4]+"</p></button>").join(""):"")+(facts.length?'<div class="wm-rhead">地誌ノート</div>'+facts.map(f=>{const iso=isoOf(f.place);return '<button class="wm-hit"'+(iso?' data-iso="'+iso+'" data-nm="'+wmEsc2(f.place)+'" onclick="wmFocusIso(this.dataset.iso,this.dataset.nm)"':"")+'><b>'+wmEsc2(f.place||"")+'</b><span class="wm-k">'+wmEsc2(f.theme||"")+"</span><p>"+wmEsc2(wmFactBody(f)).slice(0,120)+"</p></button>"}).join(""):"")+((!gz.length&&!facts.length)?'<div class="wm-hit-none">「'+wmEsc2(wmQ)+'」に一致する項目が見つかりません。ことばを短くしてみてください。</div>':"");
-wmPlot(gz.map(f=>[f[0],f[2],f[3]]),0)}
+box.innerHTML=wmCountryCards(cn)+(gz.length?'<div class="wm-rhead">地形・自然（地図に表示）</div>'+gz.map((f,i)=>'<button class="wm-hit" onclick="wmFocus('+i+')"><b>'+f[0]+'</b><span class="wm-k">'+f[1]+"</span><p>"+f[4]+"</p></button>").join(""):"")+(facts.length?'<div class="wm-rhead">地誌ノート</div>'+facts.map(f=>{const iso=isoOf(f.place);return '<button class="wm-hit"'+(iso?' data-iso="'+iso+'" data-nm="'+wmEsc2(f.place)+'" onclick="wmFocusIso(this.dataset.iso,this.dataset.nm)"':"")+'><b>'+wmEsc2(f.place||"")+'</b><span class="wm-k">'+wmEsc2(f.theme||"")+"</span><p>"+wmEsc2(wmFactBody(f)).slice(0,120)+"</p></button>"}).join(""):"")+((!gz.length&&!facts.length&&!cn.length)?'<div class="wm-hit-none">「'+wmEsc2(wmQ)+'」に一致する項目が見つかりません。ことばを短くしてみてください。</div>':"");
+wmPlot(gz.map(f=>[f[0],f[2],f[3]]).concat(cn.map(c2=>wmCptIso(c2.i))),0)}
 function wmChiApply(){wmResetLand("#dbe2ea");wmLegend('<span class="gm-lg-note">上の欄で調べたいことばを入力すると、地図上に赤い印で位置を表示します。</span>');wmSearch(wmQ)}
+const WM_COUNTRY={
+USA:{al:["米国","アメリカ","アメリカ合衆国","ユナイテッド"],f:"世界最大の経済大国。面積はロシア・カナダ・中国に次ぐ。移民の国で多民族。",a:"世界有数の農業大国。グレートプレーンズでの小麦・トウモロコシ・大豆、牛肉の生産が多く、穀物の輸出は世界一。",i:"航空機・IT・軍需。五大湖周辺（シカゴ・デトロイト）の重工業とシリコンバレーのIT産業。",e:"GDP世界1位。米ドルは基軸通貨。サービス産業が経済の約8割。",s:"トウモロコシ・大豆・牛肉・航空機・ソフトウェア"},
+CHN:{al:["中国","中華人民共和国"],f:"人口約14億で世界有数。面積は世界3位。「世界の工場」。",a:"米・小麦・トウモロコシ・大豆の生産・輸入とも世界一級。西部は牧畜。",i:"世界一の工業国。鉄鋼・石炭・セメント・家電・スマホ。東部沿海に工業が集中。",e:"GDP世界2位。輸出大国で貿易黒字。「一帯一路」で影響力を広げる。",s:"米・茶・絹・家電・レアアース"},
+JPN:{al:["日本","日本国"],f:"環太平洋造山帯にあり地震・火山が多い。資源に乏しく、貿易立国。",a:"米作が中心。北海道は酪農・畑作。漁業はかつて世界一。食料自給率はカロリーベースで約38%と低い。",i:"自動車・電機・精密機械。太平洋ベルトに集中。",e:"GDP世界4位。円は主要通貨。インフラの輸出も多い。",s:"自動車・電子機器・米・海産物"},
+DEU:{al:["ドイツ","独"],f:"EU最大の経済大国。1990年に東西統一。",a:"小麦・てん菜・豚の飼育。デンマーク・オランダと並ぶ畜産。",i:"自動車（VW・ベンツ・BMW）・機械・化学。ルール工業地帯。",e:"EU経済の牽引役。輸出大国。",s:"自動車・機械・ビール・ソーセージ"},
+IND:{al:["インド","印度"],f:"人口世界一（約14億）。多民族・多言語の連邦共和制。",a:"米・小麦・綿花・黄麻・茶。モンスーンに左右される農業。牛は神聖視され食用にしない。",i:"ITサービス（バンガロール）・綿工業・製鉄。",e:"人口ボーナスで急成長。GDP世界5位前後。",s:"米・茶・香辛料・ITサービス・ダイヤ（加工）"},
+GBR:{al:["イギリス","英国","イギリス"],f:"2020年にEUを離脱。議会政治の母国。金融の都ロンドン。",a:"牧羊・酪農が中心。小麦は東部で。",i:"金融・航空機・医薬品。北海油田。",e:"金融サービス業が支柱。ポンドは主要通貨。",s:"ウイスキー・毛織物・金融サービス"},
+FRA:{al:["フランス","仏"],f:"西欧の農業大国。観光立国。",a:"EU最大の農業国。小麦・ぶどう・チーズ。地中海式農業も。",i:"航空機（エアバス）・自動車・化粧品・原発（発電の約7割）。",e:"GDP世界7位前後。",s:"小麦・ぶどう酒・チーズ・航空機・化粧品"},
+ITA:{al:["イタリア","伊"],f:"南北格差が大きい。ローマ教皇のバチカンを抱える。",a:"ぶどう・オリーブ・レモン等地中海式農業。パスタ・チーズ。",i:"自動車（フィアット）・ファッション・機械。北部が工業中心。",e:"中小企業の輸出が多い。観光収入も大きい。",s:"ぶどう酒・オリーブ油・ファッション・自動車"},
+RUS:{al:["ロシア","露"],f:"面積世界一。資源大国。ウラル山脈を境に欧州とアジア。冷帯が広い。",a:"小麦の輸出世界一。ステップ地帯が穀倉地帯。",i:"石油・天然ガス・鉄鋼・武器。",e:"エネルギー輸出に依存。経済はモスクワ・サンクトペテルブルクに集中。",s:"小麦・天然ガス・石油・木材・武器"},
+BRA:{al:["ブラジル","伯"],f:"南米最大。国土の約6割がアマゾン。日系人も多い。",a:"コーヒー・砂糖きび・大豆・牛肉の生産世界一級。さとうきびからエタノール。",i:"鉄鋼・自動車。鉄鉱石（カラジャス）。",e:"資源と農産物の輸出大国。BRICSの一員。",s:"コーヒー・大豆・牛肉・砂糖・鉄鉱石"},
+CAN:{al:["カナダ","加"],f:"面積世界2位。冷帯・ツンドラが広く、人口はアメリカ国境付近に集中。",a:"プレーリーの小麦・油菜。林業（木材・パルプ）。",i:"自動車・紙パルプ。水力発電が豊富。",e:"輸出の多くはアメリカ向け。",s:"小麦・木材・パルプ・原油"},
+AUS:{al:["オーストラリア","豪","濠"],f:"南半球の資源国。乾燥帯が広い。",a:"牧羊・肉牛が盛ん。羊毛の輸出世界一。小麦も輸出。",i:"鉄鉱石・石炭・アルミナ。",e:"アジア（中国）へ資源を輸出。",s:"羊毛・牛肉・小麦・鉄鉱石・石炭"},
+KOR:{al:["韓国","韓"],f:"北朝鮮とは軍事境界線。急速に発展した先進国。",a:"米作中心。水産物。",i:"半導体・自動車・造船・鉄鋼。",e:"輸出依存型経済。",s:"半導体・自動車・船舶・海苔"},
+MEX:{al:["メキシコ","墨"],f:"マヤ・アステカ文明の地。北米自由貿易（USMCA）。",a:"トウモロコシの原産地。アボカド・アガベ。",i:"自動車（日米欧の工場）・電子機器。石油（メキシコ湾）。",e:"対米輸出が中心。",s:"トウモロコシ・アボカド・石油・自動車"},
+IDN:{al:["インドネシア","印尼"],f:"世界最大の島国（約1万7000島）。人口世界4位。イスラム教徒が世界最多。",a:"米作。パーム油・コーヒー・ゴム。",i:"石油・天然ガス・錫・ニッケル。",e:"資源輸出国。ASEAN最大の経済。",s:"パーム油・天然ガス・米・香辛料"},
+SAU:{al:["サウジアラビア","沙特"],f:"イスラム教の聖地メッカ・メディナ。砂漠が広い。",a:"灌漑農業で小麦・果物。椰子（デーツ）。",i:"石油（埋蔵量世界有数）・石油化学。",e:"OPECの中核。石油収入で富裕。",s:"石油・デーツ"},
+TUR:{al:["トルコ","土"],f:"ユーラシアとアジアをつなぐ。ボスポラス海峡。",a:"ぶどう・オリーブ・綿花。ヘーゼルナッツは世界一。",i:"繊維・自動車・家電。",e:"新興国。観光も盛ん。",s:"ヘーゼルナッツ・干しぶどう・絨毯"},
+EGY:{al:["エジプト","埃及"],f:"「ナイルの贈り物」。ピラミッド。人口はナイル沿いに集中。",a:"ナイルの灌漑で米・綿花・小麦。",i:"石油・綿工業。スエズ運河の収入。",s:"綿花・米・観光"},
+ZAF:{al:["南アフリカ","南阿"],f:"アフリカ有数の経済大国。1994年にアパルトヘイトを経て民主化。",a:"トウモロコシ・羊毛・牛。",i:"金・ダイヤ・プラチナ・鉄鋼。",e:"資源輸出。電力不足が課題。",s:"金・ダイヤ・トウモロコシ・ワイン"},
+ARG:{al:["アルゼンチン","阿廷","亜"],f:"パンパと呼ばれる大平原。南米有数の穀倉地帯。",a:"大豆・小麦・牛肉。",i:"食品加工・自動車。",e:"農産物輸出が支柱。インフレが課題。",s:"大豆・牛肉・小麦・ワイン"},
+ESP:{al:["スペイン","西班牙","西"],f:"「ヨーロッパの果樹園」。イベリア半島。",a:"オリーブの生産世界一。オレンジ・ぶどう。",i:"自動車・観光（世界有数の入り込み客数）。",s:"オリーブ油・オレンジ・ぶどう酒・生ハム"},
+NLD:{al:["オランダ","阿蘭陀","蘭"],f:"干拓の国。チューリップ。",a:"高度な園芸農業（花卉・野菜）と酪農。農産物の輸出額は世界有数。",i:"エレクトロニクス・化学。ロッテルダムは欧州最大の港。",s:"花き・チーズ・機械"},
+CHE:{al:["スイス","瑞士"],f:"アルプスの国。永世中立国。",a:"酪農（チーズの原料）。",i:"時計・医薬品・金融。",s:"時計・チーズ・チョコレート・医薬品"},
+SWE:{al:["スウェーデン","瑞典"],f:"北欧の福祉国家。森と湖の国。",a:"林業（木材パルプ）。",i:"自動車・家具・通信機器。",s:"木材パルプ・鉄鉱石・家具"},
+POL:{al:["ポーランド","波蘭"],f:"旧東欧で最も経済発展。コペルニクスの出身国。",a:"じゃがいも・りんご。",i:"自動車部品・石炭。",s:"りんご・石炭・食肉"},
+THA:{al:["タイ","泰"],f:"東南アジアの中心。仏教が盛ん。",a:"米の輸出世界一級。天然ゴム・パイナップル。",i:"自動車（「アジアのデトロイト」）・電子機器。",s:"米・天然ゴム・海産物"},
+VNM:{al:["ベトナム","越"],f:"細長いS字型の国。経済開放（ドイモイ）で急成長。",a:"米・コーヒー（世界2位）・エビ。",i:"縫製品・電子機器。",s:"米・コーヒー・縫製品"},
+SGP:{al:["シンガポール","新加坡"],f:"東南アジアの交易の要衝。都市国家。",a:"農業はほとんどない。",i:"石油精製・電子機器。金融センター。",e:"一人当たりGDP世界上位。マラッカ海峡の良港。",s:"石油精製品・電子機器・金融"},
+MYS:{al:["マレーシア","馬来西亜"],f:"南シナ海をはさんで2つの地域からなる。",a:"パーム油世界一級・天然ゴム・米。",i:"石油・電子機器。",s:"パーム油・ゴム・錫"},
+NGA:{al:["ナイジェリア","奈"],f:"アフリカ最大の人口。石油大国。",a:"米・カカオ・キャッサバ。",i:"石油（ニジェールデルタ）。",s:"石油・カカオ"},
+KEN:{al:["ケニア","肯"],f:"赤道直下の高原国。野生動物のサバンナ。",a:"紅茶・コーヒー・切り花は世界有数。",s:"紅茶・切り花・コーヒー"},
+ETH:{al:["エチオピア","衣"],f:"コーヒーの原産地。エリトリア独立後は海を持たない内陸国。",a:"コーヒー・穀物・牧畜。",s:"コーヒー"},
+IRN:{al:["イラン","伊朗"],f:"古代ペルシャの地。石油・天然ガスの埋蔵量大国。",a:"小麦・ピスタチオは世界一。",i:"石油・天然ガス。",s:"石油・ピスタチオ・絨毯"},
+ARE:{al:["アラブ首長国連邦","UAE"],f:"7首長国からなる。ドバイの発展が有名。",a:"椰子（デーツ）。",i:"石油・金融・観光。",s:"石油・デーツ"},
+UKR:{al:["ウクライナ","烏"],f:"黒い土（チェルノゼーム）の穀倉地帯。",a:"小麦・とうもろこし・ひまわり油の輸出世界一級。",i:"鉄鋼。",s:"小麦・ひまわり油"},
+NZL:{al:["ニュージーランド","新","土"],f:"羊と牛の国。世界有数の乳製品輸出国。",a:"羊毛・牛肉・乳製品。",i:"観光。",s:"乳製品・羊毛・キウイ"},
+CHL:{al:["チリ","智"],f:"南北4300kmの細長い国。",a:"銅・ぶどう・さくらんぼ・魚粉。",i:"銅の採掘（世界一）。",s:"銅・ぶどう・ワイン・魚粉"},
+PER:{al:["ペルー","秘"],f:"インカ帝国の地。アンデスと砂漠の海岸。",a:"アスパラガス・コーヒー・魚粉。",i:"銅・銀の採掘。",s:"銅・銀・魚粉・コーヒー"},
+PHL:{al:["フィリピン","比"],f:"約7000の島からなる。東南アジアでキリスト教が多数。",a:"米・ココナッツ・バナナ・サトウキビ。",i:"電子部品。出稼ぎ労働者（海外送金）が経済を支える。",s:"ココナッツ・バナナ・ニッケル"}};
+function wmCountryHits(q){q=(q||"").toLowerCase().trim();if(!q)return[];const out=[];for(const iso in WM_COUNTRY){const c=WM_COUNTRY[iso];const nm=(GEO_BUNDLE.geo.c[iso]&&GEO_BUNDLE.geo.c[iso].n)||"";const hay=(nm+" "+(c.al||[]).join(" ")).toLowerCase();if(hay.indexOf(q)>=0)out.push({i:iso,n:nm})}return out.slice(0,4)}
+function wmCountryCards(cn){if(!cn||!cn.length)return"";let h='<div class="wm-rhead">国のようす（農林水産業・工業・経済）</div>';for(const c of cn){const d=WM_COUNTRY[c.i];h+='<div class="wm-ccard"><div class="wm-cch"><b>'+wmEsc2(c.n)+'</b><button class="wm-cbtn" onclick="wmFocusIso(\''+c.i+'\',\''+wmEsc2(c.n)+'\')">地図で見る</button></div>';for(const r of [["特徴",d.f],["農林水産業",d.a],["工業",d.i],["経済",d.e],["特産品",d.s]])if(r[1])h+='<div class="wm-crow"><span>'+r[0]+'</span><p>'+wmEsc2(r[1])+'</p></div>';h+='</div>'}return h}
+function wmCptIso(iso){const g=GEO_BUNDLE.geo;const nm=(g.c[iso]&&g.c[iso].n)||iso;const ce=g.cent&&g.cent[iso];if(ce){const cx=Array.isArray(ce)?ce[0]:(ce.x!=null?ce.x:null),cy=Array.isArray(ce)?ce[1]:(ce.y!=null?ce.y:null);if(cx!=null&&cy!=null){if(cx>=-180&&cx<=180&&cy>=-90&&cy<=90)return[nm,cx,cy];if(cx>=0&&cx<=1000&&cy>=0&&cy<=500)return[nm,cx/1000*360-180,90-cy/500*180]}}const svg=document.getElementById("gm-svg");if(svg){const p=svg.querySelector('#gm-fills path[data-iso="'+iso+'"]');if(p){try{const b=p.getBBox();return[nm,(b.x+b.width/2)/g.w*360-180,90-((b.y+b.height/2)/g.h)*180]}catch(e){}}}return[nm,0,0]}
 function wmRender(){const p=document.getElementById("deck-pane");if(!p)return;p.innerHTML=geoMapPane();geoMapBuild();
-if(wmTop==="plate")wmPlateApply();else if(wmTop==="climate")wmLayerApply(WM_CLIM,WM_COLS_CLIM,"範囲は概略です。");else if(wmTop==="soil")wmLayerApply(WM_SOIL,WM_COLS_SOIL,"気候帯と対応づけて見ましょう。");else if(wmTop==="chishi")wmChiApply()}
+if(wmTop==="plate")wmPlateApply();else if(wmTop==="climate")wmLayerIsoApply(WM_CLIM_ISO,WM_COLS_CLIM,"国ごとのおおよその区分です。");else if(wmTop==="soil")wmLayerIsoApply(WM_SOIL_ISO,WM_COLS_SOIL,"国ごとの主な土壌です。気候帯と対応づけて見ましょう。");else if(wmTop==="chishi")wmChiApply()}
 function wmSet(t){wmTop=t;if(t!=="stats")geoMapState.region="世界";geoMapState.n20=false;wmRender()}
 function atlasIsSubject(s){return !!s && /地理/.test(s.name)}
 function atlasEscape(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
