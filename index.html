@@ -2210,16 +2210,16 @@ function renderSubjects(){
     el.innerHTML='<div class="empty">教科を追加してください</div>';
   } else {
     el.innerHTML = state.subjects.map(s=>{
-      const isLab = deckKinds(s).indexOf('lab')>=0, isAtlas = atlasIsSubject(s);
+      const isLab = deckKinds(s).indexOf('lab')>=0, isAtlas = atlasIsSubject(s), isMsim = deckKinds(s).indexOf('msim')>=0;
       const nc = subjCards(s.id,'card').length, np = subjCards(s.id,'prob').length, nj = subjCards(s.id,'juk').length;
       const d = dueCards(s.id,'card').length + dueCards(s.id,'juk').length + (np && !probDoneToday(s.id) ? 1 : 0);
-      const pill = isLab ? '<span class="pill">ラボ</span>' : isAtlas ? '<span class="pill">地誌</span>' : ((nc||np) ? (d>0 ? `<span class="pill hot">今日 ${d}</span>` : `<span class="pill">✓</span>`) : '');
+      const pill = isMsim ? '<span class="pill">シミュレーター</span>' : isLab ? '<span class="pill">ラボ</span>' : isAtlas ? '<span class="pill">地誌</span>' : ((nc||np) ? (d>0 ? `<span class="pill hot">今日 ${d}</span>` : `<span class="pill">✓</span>`) : '');
       return `
       <div class="subj-row" onclick="openDeck('${s.id}')">
         <span class="dot" style="background:${s.color}"></span>
         <div style="flex:1;min-width:0">
           <div class="name">${escapeHtml(s.name)}</div>
-          <div class="meta">1日 ${s.daily?fmtHM(s.daily):'—'} · 週 ${s.weekly?fmtHM(s.weekly):'—'}${s.weak?' · 苦手':''}${s.focus?' · 重点':''}${isLab?' · ラボ':isAtlas?' · 地誌':((nc||np||nj)?' · 単語'+nc+'件'+(nj?' · 熟語'+nj+'件':'')+(np?' · 問題'+np+'件':''):'')}</div>
+          <div class="meta">1日 ${s.daily?fmtHM(s.daily):'—'} · 週 ${s.weekly?fmtHM(s.weekly):'—'}${s.weak?' · 苦手':''}${s.focus?' · 重点':''}${isMsim?' · シミュレーター':isLab?' · ラボ':isAtlas?' · 地誌':((nc||np||nj)?' · 単語'+nc+'件'+(nj?' · 熟語'+nj+'件':'')+(np?' · 問題'+np+'件':''):'')}</div>
         </div>
         ${pill}
         <button class="icon-btn" onclick="event.stopPropagation();openSubjectModal('${s.id}')">✎</button>
@@ -3178,12 +3178,13 @@ function setMemOrder(sid, v){
 const DECK_KIND_RULES = [
   [/英語|英単語/, ['card','juk']],
   [/化学/, ['lab']],
-  [/数学|算数|物理/, ['prob']],
+  [/数学|算数/, ['msim']],
+  [/物理/, ['prob']],
   [/地理|英語|英単語|国語|古文|漢文|現代文/, ['card','juk','prob']],
   [/世界史|日本史|社会|生物|地学|公民|倫理|政治|経済/, ['card','juk']]
 ];
 function deckKinds(s){ const n = (s&&s.name)||''; for(const r of DECK_KIND_RULES){ if(r[0].test(n)) return r[1].slice() } return ['card','juk','prob'] }
-function kindLabel(k){ return k==='card' ? '単語' : k==='juk' ? '熟語カード' : k==='lab' ? 'ラボ' : '問題' }
+function kindLabel(k){ return k==='msim' ? 'シミュレーター' : k==='card' ? '単語' : k==='juk' ? '熟語カード' : k==='lab' ? 'ラボ' : '問題' }
 
 function todayKey(d){ const x = d?new Date(d):new Date(); return x.getFullYear()+'-'+pad2(x.getMonth()+1)+'-'+pad2(x.getDate()) }
 function addDaysKey(n){ const x = new Date(); x.setDate(x.getDate()+n); return todayKey(x) }
@@ -3657,16 +3658,16 @@ document.addEventListener('change',event=>{if(event.target.matches('[data-atlas-
 
 /* GEO_V332_END */
 /* ---- 教科学習画面 ---- */
-function openDeck(sid){ deckSid = sid; const _k=deckKinds(findSubject(sid)); deckTab = (_k[0]==='lab') ? 'lab' : atlasIsSubject(findSubject(sid)) ? 'atlas' : 'today'; chemEditing=null; chemPractice=null; sess = null;
+function openDeck(sid){ deckSid = sid; const _k=deckKinds(findSubject(sid)); deckTab = (_k[0]==='lab') ? 'lab' : (_k[0]==='msim') ? 'msim' : atlasIsSubject(findSubject(sid)) ? 'atlas' : 'today'; chemEditing=null; chemPractice=null; sess = null;
   const s0 = findSubject(sid); if(s0){ const k0 = deckKinds(s0); if(k0.indexOf(addKind)<0) addKind = k0[0] }
   document.getElementById('sess-view').classList.remove('show');
   document.getElementById('deck-view').classList.add('show');
   window.scrollTo(0,0); renderDeck() }
-function closeDeck(){ deckSid = null; document.getElementById('deck-view').classList.remove('show'); renderAll() }
+function closeDeck(){ try{ if(typeof msKbClose==='function') msKbClose() }catch(e){} deckSid = null; document.getElementById('deck-view').classList.remove('show'); renderAll() }
 function setDeckTab(t){ deckTab = t; renderDeck() }
 function deckTabsHTML(s){
   const ks = deckKinds(s);
-  if(ks.indexOf('lab')>=0) return '';
+  if(ks.indexOf('lab')>=0 || ks.indexOf('msim')>=0) return '';
   if(atlasIsSubject(s)) return [['map','WORLD MAP']].map(x=>`<button data-t="${x[0]}" class="${deckTab===x[0]?'on':''}" onclick="setDeckTab('${x[0]}')">${x[1]}</button>`).join('');
   const t = [['today','今日']];
   if(ks.indexOf('card')>=0){ t.push(['card','単語']); t.push(['juk','熟語']); }
@@ -3681,6 +3682,7 @@ function renderDeck(){
   const ks = deckKinds(s);
   if(ks.indexOf(addKind)<0) addKind = ks[0];
   if(ks.indexOf('lab')>=0){ renderChemDeck(s); return }
+  if(ks.indexOf('msim')>=0){ deckTab='msim'; document.getElementById('deck-title').textContent=s.name; document.getElementById('deck-head').innerHTML=''; document.getElementById('deck-tabs').innerHTML=''; document.getElementById('deck-pane').innerHTML=msPane(); msBuild(); return }
   if(atlasIsSubject(s)){ deckTab='map'; document.getElementById('deck-title').textContent=s.name; document.getElementById('deck-head').innerHTML=''; document.getElementById('deck-tabs').innerHTML=deckTabsHTML(s); document.getElementById('deck-pane').innerHTML=(deckTab==='map')?geoMapPane():renderAtlasDeck(); if(deckTab==='map')geoMapBuild(); return }
   const two = ks.indexOf('card')>=0 && ks.indexOf('prob')>=0;
   const stc = cardStats(deckSid,'card'), stp = cardStats(deckSid,'prob'), stj = cardStats(deckSid,'juk');
@@ -6203,4 +6205,1532 @@ function chemEncHTML(kind){
 }
 </script>
 
+<style id="msim-style">
+/* ===== 数学シミュレーター ===== */
+#deck-view:has(.ms) #deck-head{display:none}
+#deck-view:has(.ms) .deck-tabs{display:none}
+.ms{--ms-r:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:6px}
+.ms-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-elev-2);border:1px solid var(--line);border-radius:12px;padding:4px}
+.ms-modes button{min-height:40px;border-radius:9px;font-size:14px;font-weight:700;color:var(--text-dim);background:transparent;border:0;cursor:pointer}
+.ms-modes button.on{background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow)}
+.ms-stage{position:relative;height:min(58vh,440px);min-height:280px;border-radius:var(--ms-r);overflow:hidden;border:1px solid var(--line);background:var(--bg-elev)}
+.ms[data-mode="vec"] .ms-stage{height:min(50vh,400px)}
+#ms-cv{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:crosshair}
+.ms-st-top{position:absolute;left:8px;right:8px;top:8px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.ms-dim,.ms-zoom{display:flex;gap:2px;background:var(--bg-elev-2);border:1px solid var(--line);border-radius:10px;padding:3px;pointer-events:auto;box-shadow:var(--shadow)}
+.ms-dim button{border:0;background:transparent;color:var(--text-dim);font-weight:800;font-size:13px;padding:6px 10px;border-radius:7px;cursor:pointer}
+.ms-dim button small{font-weight:600;font-size:10px;opacity:.75}
+.ms-dim button.on{background:var(--accent);color:var(--on-accent)}
+.ms-zoom button{border:0;background:transparent;color:var(--text);font-weight:700;font-size:16px;width:32px;height:30px;border-radius:7px;cursor:pointer}
+.ms-zoom button:active,.ms-dim button:active{background:var(--accent-soft)}
+.ms-coord{position:absolute;left:8px;bottom:6px;font-size:11px;font-weight:600;color:var(--text-mute);background:var(--bg-elev-2);border:1px solid var(--line);padding:3px 8px;border-radius:8px;pointer-events:none;opacity:.92}
+.ms-lh{font-size:13px;font-weight:800;color:var(--text);margin:2px 2px 8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ms-lh small{font-size:11px;font-weight:600;color:var(--text-mute)}
+.ms-list,.ms-params,.ms-ex,.ms-vinfo,.ms-cin{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);padding:12px}
+.ms-params:empty{display:none}
+.ms-row{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.ms-row:last-of-type{border-bottom:0}
+.ms-sw{flex:0 0 auto;width:30px;height:30px;margin-top:5px;border-radius:50%;border:2px solid var(--c);background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.ms-sw i{width:14px;height:14px;border-radius:50%;background:var(--c);opacity:0;transition:opacity .15s}
+.ms-sw.on i{opacity:1}
+.ms-rin{flex:1;min-width:0}
+.ms-fw{position:relative}
+.ms-in{width:100%;margin:0;font:600 16px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;padding:10px 12px;border-radius:10px;background:var(--bg-elev-2);border:1px solid var(--line);color:var(--text);caret-color:#e5484d}
+.ms-in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.ms-pv{min-height:0;font-size:15px;color:var(--text);padding:6px 4px 0;line-height:1.7;overflow-x:auto;white-space:nowrap}
+.ms-pv:empty{display:none}
+.ms-pv.err{color:var(--bad);font-size:12px;font-weight:700;white-space:normal}
+.ms-kind{display:inline-block;font-size:10.5px;font-weight:800;color:var(--text-mute);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin-right:8px;vertical-align:middle;line-height:18px}
+.ms-x{flex:0 0 auto;width:34px;height:34px;margin-top:3px;border:0;border-radius:9px;background:transparent;color:var(--text-mute);font-size:20px;cursor:pointer}
+.ms-x:active{background:var(--accent-soft)}
+.ms-add{width:100%;margin-top:8px;min-height:42px;border:1px dashed var(--line-strong);background:transparent;color:var(--accent);font-weight:800;font-size:14px;border-radius:10px;cursor:pointer}
+.ms-vname{flex:0 0 auto;width:38px;height:38px;margin-top:2px;border-radius:10px;border:2px solid var(--c);background:transparent;cursor:pointer;color:var(--c);padding:0}
+.ms-vname i{font:italic 800 19px "Times New Roman",serif;position:relative}
+.ms-vname i::before{content:"";position:absolute;left:-1px;right:-3px;top:-1px;height:2px;background:currentColor}
+.ms-vname.on{background:var(--c);color:#fff}
+.ms-vbtns{display:flex;flex-direction:column;gap:4px;align-items:stretch}
+.ms-vbtns .ms-x{width:auto;height:28px;margin:0}
+.ms-mini{border:1px solid var(--line);background:var(--bg-elev-2);color:var(--text-dim);font-size:11px;font-weight:700;border-radius:7px;padding:4px 8px;cursor:pointer}
+.ms-mini.off{opacity:.55}
+.ms-start{display:flex;align-items:flex-start;gap:6px;margin-top:6px}
+.ms-start>span{font-size:11px;font-weight:700;color:var(--text-mute);padding-top:10px;white-space:nowrap}
+.ms-start .ms-fw{flex:1}
+.ms-start .ms-in{font-size:14px;padding:7px 10px}
+.ms-prow{padding:6px 0 8px;border-bottom:1px dashed var(--line)}
+.ms-prow:last-child{border-bottom:0}
+.ms-ptop{display:flex;align-items:center;gap:6px}
+.ms-ptop>i{font:italic 700 18px "Times New Roman",serif;color:var(--text)}
+.ms-ptop>span{color:var(--text-mute)}
+.ms-ptop>b{font:700 15px ui-monospace,Menlo,monospace;color:var(--text);min-width:52px}
+.ms-prng{margin-left:auto;display:flex;align-items:center;gap:4px}
+.ms-prng input{width:48px;margin:0;padding:4px 6px;font-size:12px;text-align:center;border-radius:7px}
+.ms-prng span{font-size:11px;color:var(--text-mute)}
+.ms-play{width:34px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--bg-elev-2);color:var(--accent);font-size:12px;cursor:pointer}
+.ms-play.on{background:var(--accent);color:var(--on-accent)}
+.ms-prow input[type=range]{width:100%;margin:8px 0 0;accent-color:var(--accent);padding:0;border:0;background:transparent;height:24px}
+.ms-ex-l{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.ms-ex-l button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg-elev-2);color:var(--text);cursor:pointer;text-align:left;font-size:14px;overflow:hidden}
+.ms-ex-l button small{font-size:10.5px;color:var(--text-mute);font-weight:700}
+.ms-ex-l button span{white-space:nowrap}
+.ms-tip{font-size:11.5px;color:var(--text-mute);line-height:1.6;margin-top:10px}
+/* ベクトル情報 */
+.ms-vi-empty{font-size:12.5px;color:var(--text-dim);line-height:1.6}
+.ms-vi-h{font-size:14px;font-weight:800;margin-bottom:8px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.ms-vi-h small{font-size:11px;color:var(--text-mute);font-weight:600}
+.ms-vn{font:italic 800 17px "Times New Roman",serif;position:relative;display:inline-block;padding:0 1px}
+.ms-vn::before{content:"";position:absolute;left:0;right:-2px;top:0;height:1.5px;background:currentColor}
+.ms-vi-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px}
+.ms-vi-tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg-elev-2);color:var(--text-dim);font-weight:700;font-size:13px;border-radius:999px;padding:7px 13px;cursor:pointer}
+.ms-vi-tabs button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.ms-vi-body{font-size:14px;line-height:1.9}
+.ms-vi-big{font-size:20px;font-weight:700;margin:2px 0 4px}
+.ms-vi-big small{font-size:13px;color:var(--text-dim);font-weight:600}
+.ms-vi-step{color:var(--text-dim);font-size:13.5px;overflow-x:auto;white-space:nowrap}
+.ms-vi-tag{margin-top:8px;font-size:12.5px;background:var(--accent-soft);border:1px solid var(--line);border-radius:9px;padding:6px 10px;color:var(--text)}
+.ms-vi-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px;align-items:baseline}
+.ms-vi-row:last-child{border-bottom:0}
+.ms-vi-row>span{color:var(--text-mute);font-size:12px;font-weight:700;white-space:nowrap}
+.ms-vi-row>b{font-weight:600;text-align:right;overflow-x:auto}
+/* 計算モード */
+.ms-ctabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.ms-ctabs::-webkit-scrollbar{display:none}
+.ms-ctabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--bg-elev);color:var(--text-dim);font-weight:700;font-size:13px;border-radius:999px;padding:8px 14px;cursor:pointer}
+.ms-ctabs button.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.ms-cfield{margin-bottom:10px}
+.ms-cfield:last-child{margin-bottom:0}
+.ms-cfield label{display:block;font-size:11.5px;font-weight:800;color:var(--text-mute);margin:0 0 5px 2px}
+.ms-cg2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ms-cg2 .ms-cfield{margin-bottom:0}
+.ms-seg{display:flex;gap:3px;background:var(--bg-elev-2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.ms-seg button{flex:1;border:0;background:transparent;color:var(--text-dim);font-size:12px;font-weight:700;padding:8px 2px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.ms-seg button.on{background:var(--bg-elev);color:var(--text);box-shadow:var(--shadow)}
+.ms-cres{display:flex;flex-direction:column;gap:10px}
+.ms-res{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);padding:12px 14px}
+.ms-res-l{font-size:13px;color:var(--text-dim);font-weight:600;overflow-x:auto;white-space:nowrap;line-height:2}
+.ms-res-v{font-size:18px;font-weight:600;margin-top:2px;overflow-x:auto;white-space:nowrap;line-height:2}
+.ms-big{font-size:26px;font-weight:800;letter-spacing:.01em}
+.ms-approx{font-size:14px;color:var(--text-mute);font-weight:600;margin-left:6px}
+.ms-res-s{font-size:12px;color:var(--text-mute);margin-top:4px;line-height:1.8;overflow-x:auto}
+.ms-na{font-size:14px;color:var(--text-mute);font-weight:700}
+.ms-cerr{background:var(--bg-elev);border:1px solid var(--danger-line);color:var(--bad);border-radius:var(--ms-r);padding:12px 14px;font-weight:700;font-size:13px}
+.ms-lr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ms-lr>div{background:var(--bg-elev);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--text-mute);font-weight:700}
+.ms-lr b{display:block;font-size:17px;color:var(--text);margin-top:4px}
+.ms-tbl{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);padding:12px;overflow-x:auto}
+.ms-tbl table{width:100%;border-collapse:collapse;font:600 12px ui-monospace,Menlo,monospace}
+.ms-tbl th{font:800 11px system-ui,sans-serif;color:var(--text-mute);text-align:right;padding:4px 6px;border-bottom:1px solid var(--line)}
+.ms-tbl td{text-align:right;padding:5px 6px;color:var(--text);border-bottom:1px dashed var(--line)}
+.ms-tbl tr:last-child td{border-bottom:0;color:var(--accent)}
+.ms-mini-w{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);height:220px;overflow:hidden;position:relative}
+#ms-mini{width:100%;height:100%;display:block}
+.ms-histadd{align-self:flex-start}
+.ms-hist{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);padding:12px;display:flex;flex-direction:column;gap:4px}
+.ms-hist button{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:var(--bg-elev-2);color:var(--text);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:14px;overflow:hidden}
+.ms-hist button b{font-weight:700;white-space:nowrap}
+.ms-cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.ms-pascal{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);padding:12px;overflow-x:auto}
+.ms-tri{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:max-content;margin:0 auto}
+.ms-tri div{display:flex;gap:3px}
+.ms-tri span{min-width:30px;padding:3px 4px;text-align:center;font:600 11px ui-monospace,Menlo,monospace;color:var(--text-mute);background:var(--bg-elev-2);border-radius:6px}
+.ms-tri span.cur{color:var(--text);border:1px solid var(--line-strong)}
+.ms-tri span.on{background:var(--accent);color:var(--on-accent);font-weight:800}
+/* 数式表示 */
+.mx,.ms-pv,.ms-vi-body{font-family:"Times New Roman","Noto Serif JP",serif}
+.mx-v{font-style:italic;font-family:"Times New Roman",serif;padding:0 .04em}
+.mx-n{font-family:"Times New Roman",serif}
+.mx-o{padding:0 .22em}
+.mx-c{padding-right:.1em}
+.mx-th{display:inline-block;width:.15em}
+.mx-fnm{font-family:"Times New Roman",serif;font-style:normal;padding-right:.05em}
+.mx-f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;font-size:.92em;line-height:1.15}
+.mx-f>.mx-fn{border-bottom:1.3px solid currentColor;padding:0 .2em .08em}
+.mx-f>.mx-fd{padding:.08em .2em 0}
+.mx-sm{font-size:.8em}
+.mx-rt{white-space:nowrap}
+.mx-rad{border-top:1.3px solid currentColor;padding:0 .1em 0 .05em;margin-left:-.03em}
+.mx-ri{font-size:.62em;margin-right:-.35em;vertical-align:.9em}
+.mx-big{font-size:1.5em;vertical-align:-.18em;padding-right:.04em}
+.mx-lim{display:inline-flex;flex-direction:column;vertical-align:middle;font-size:.62em;line-height:1.25;margin-right:.25em;text-align:left}
+.mx-sig{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1;margin-right:.18em}
+.mx-sig>b{font-size:1.4em;font-weight:400}
+.mx-sig>span{font-size:.6em}
+.mx-limw{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;margin-right:.2em}
+.mx-limw small{font-size:.62em}
+.mx sup,.ms-pv sup,.ms-vi-body sup{font-size:.68em}
+.mx sub,.ms-pv sub,.ms-vi-body sub{font-size:.68em}
+/* 数式キーボード */
+.ms-kbpad{height:0;transition:height .2s}
+body.ms-kb-on .ms-kbpad{height:min(52vh,370px)}
+.ms-kb{position:fixed;left:0;right:0;bottom:0;z-index:120;background:var(--bg-elev);border-top:1px solid var(--line);box-shadow:0 -10px 30px rgba(0,0,0,.25);transform:translateY(105%);transition:transform .22s ease;padding:6px 6px calc(8px + env(safe-area-inset-bottom));user-select:none;-webkit-user-select:none;touch-action:none;max-width:720px;margin:0 auto}
+.ms-kb.show{transform:none}
+.ms-kb-top{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:6px}
+.ms-kb-top button{border:0;background:transparent;color:var(--text);font-size:18px;font-weight:600;min-height:38px;border-radius:9px;cursor:pointer}
+.ms-kb-top button:first-child{font-size:15px;font-weight:700}
+.ms-kb-top button:active{background:var(--accent-soft)}
+.ms-kb-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px}
+.ms-kb-tabs button{border:1px solid var(--line);background:var(--bg-elev);color:var(--text-mute);font-size:12px;font-weight:700;min-height:38px;border-radius:999px;cursor:pointer;line-height:1.1;padding:2px 4px}
+.ms-kb-tabs button.on{background:var(--text);border-color:var(--text);color:var(--bg)}
+.ms-kb-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ms-k{position:relative;border:0;min-height:54px;background:var(--bg-elev);color:var(--text);font:500 19px "Times New Roman","Noto Serif JP",serif;cursor:pointer;padding:0}
+.ms-k.num{background:var(--bg-elev-2);font:600 21px system-ui,-apple-system,sans-serif}
+.ms-k.op{font:500 22px system-ui,-apple-system,sans-serif}
+.ms-k.fn span{font-size:18px}
+.ms-k.press{background:var(--accent-soft);filter:brightness(1.08)}
+.ms-dot{position:absolute;right:6px;bottom:6px;width:5px;height:5px;border-radius:50%;background:#e5484d}
+.ms-pop{position:absolute;display:flex;gap:2px;background:var(--bg-elev);border:1px solid var(--line-strong);border-radius:12px;padding:4px;box-shadow:var(--shadow);z-index:3}
+.ms-pop-o{min-width:46px;height:46px;display:grid;place-items:center;padding:0 8px;border-radius:9px;font:500 18px "Times New Roman","Noto Serif JP",serif;color:var(--text);cursor:pointer;white-space:nowrap}
+.ms-pop-o.main{color:var(--text-mute)}
+.ms-pop-o.hov,.ms-pop-o:active{background:var(--accent);color:var(--on-accent)}
+@media (min-width:760px){.ms-stage{height:min(62vh,520px)}.ms-kb{border-radius:16px 16px 0 0;border:1px solid var(--line)}}
+@media (max-width:380px){.ms-k{min-height:48px}.ms-kb-tabs button{font-size:10.5px}.ms-cg2{grid-template-columns:1fr}}
+
+</style>
+<script id="msim-js">
+/* ===== StudyTime 数学シミュレーター : 数式エンジン ===== */
+var MSE=(function(){
+'use strict';
+function MErr(m){const e=new Error(m);e.msim=1;return e}
+const WORDS=['integral','lim','arcsin','arccos','arctan','theta','nroot','floor','round','asin','acos','atan','sinh','cosh','tanh','sqrt','cbrt','ceil','sign','diff','fact','sin','cos','tan','cot','sec','csc','exp','abs','sum','log','inf','ln','pi'];
+const WMAP={arcsin:'asin',arccos:'acos',arctan:'atan'};
+const ARITY={lim:2,integral:3,sum:3,nroot:2,logb:2,C:2,P:2,H:2,log:[1,2]};
+function normalize(src){
+  let s=String(src==null?'':src);
+  s=s.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[ａ-ｚＡ-Ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  s=s.replace(/[×✕∙·⋅]/g,'*').replace(/÷/g,'/').replace(/[−–ー－]/g,'-').replace(/＋/g,'+').replace(/．/g,'.')
+    .replace(/(sin|cos|tan)⁻¹/g,'a$1').replace(/⁻¹/g,'^(-1)').replace(/²/g,'^2').replace(/³/g,'^3')
+    .replace(/π/g,' pi ').replace(/∞/g,' inf ').replace(/√/g,'sqrt').replace(/∛/g,'cbrt')
+    .replace(/[≤≦]/g,'<=').replace(/[≥≧]/g,'>=').replace(/，/g,',').replace(/（/g,'(').replace(/）/g,')').replace(/＝/g,'=').replace(/＾/g,'^').replace(/｜/g,'|');
+  return s;
+}
+function tokenize(src){
+  const s=normalize(src),T=[];let i=0;
+  while(i<s.length){
+    const ch=s[i];
+    if(/\s/.test(ch)){i++;continue}
+    if(/[0-9.]/.test(ch)){let j=i;while(j<s.length&&/[0-9.]/.test(s[j]))j++;const str=s.slice(i,j);
+      if((str.match(/\./g)||[]).length>1||str==='.')throw MErr('数の書き方が正しくありません（'+str+'）');
+      T.push({t:'N',v:parseFloat(str)});i=j;continue}
+    if(/[A-Za-zθ]/.test(ch)){let j=i;while(j<s.length&&/[A-Za-zθ]/.test(s[j]))j++;splitRun(s.slice(i,j),s[j],T);i=j;continue}
+    if(ch==='<'||ch==='>'){if(s[i+1]==='='){T.push({t:'O',v:ch+'='});i+=2}else{T.push({t:'O',v:ch});i++}continue}
+    if('+-*/^!(),|=_°'.indexOf(ch)>=0){T.push({t:'O',v:ch});i++;continue}
+    if(ch==='['||ch==='{'){T.push({t:'O',v:'('});i++;continue}
+    if(ch===']'||ch==='}'){T.push({t:'O',v:')'});i++;continue}
+    throw MErr('使えない文字「'+ch+'」があります');
+  }
+  // 5C2 / 5P2 / 3H2 形式
+  for(let k=0;k+2<T.length;k++){
+    if(T[k].t==='N'&&T[k+1].t==='I'&&/^[CPH]$/.test(T[k+1].v)&&T[k+2].t==='N'){
+      T.splice(k,3,{t:'F',v:T[k+1].v},{t:'O',v:'('},T[k],{t:'O',v:','},T[k+2],{t:'O',v:')'});
+    }
+  }
+  return T;
+}
+function splitRun(run,nextCh,T){
+  let k=0;
+  while(k<run.length){
+    let m=null;
+    for(const w of WORDS){if(run.startsWith(w,k)){m=w;break}}
+    if(m){
+      k+=m.length;
+      if(m==='pi'||m==='inf')T.push({t:'K',v:m});
+      else if(m==='theta')T.push({t:'I',v:'θ'});
+      else T.push({t:'F',v:WMAP[m]||m});
+      continue;
+    }
+    const c=run[k];k++;
+    if(c==='e')T.push({t:'K',v:'e'});
+    else if(/[CPH]/.test(c)&&k===run.length&&nextCh==='(')T.push({t:'F',v:c});
+    else T.push({t:'I',v:c});
+  }
+}
+function parse(src){
+  const T=tokenize(src);
+  if(!T.length)throw MErr('式が空です');
+  let p=0,absD=0;
+  const isO=v=>T[p]&&T[p].t==='O'&&T[p].v===v;
+  function eat(v){if(!isO(v))throw MErr(v===')'?'「)」が足りません':v==='|'?'「|」が閉じていません':'「'+v+'」が必要です');p++}
+  function rel(){let a=add();if(T[p]&&T[p].t==='O'&&['=','<','>','<=','>='].indexOf(T[p].v)>=0){const o=T[p++].v;const b=add();return{k:'rel',o,a,b}}return a}
+  function add(){let a=mul();while(isO('+')||isO('-')){const o=T[p++].v;const b=mul();a={k:'op',o,a,b}}return a}
+  function startsPrim(){const t=T[p];if(!t)return false;if(t.t!=='O')return true;if(t.v==='(')return true;if(t.v==='|')return absD===0;return false}
+  function mul(){let a=unary();for(;;){if(isO('*')||isO('/')){const o=T[p++].v;const b=unary();a={k:'op',o,a,b}}else if(startsPrim()){const b=pow();a={k:'op',o:'*',a,b,im:1}}else break}return a}
+  function unary(){if(isO('-')){p++;return{k:'neg',a:unary()}}if(isO('+')){p++;return unary()}return pow()}
+  function upow(){if(isO('-')){p++;return{k:'neg',a:upow()}}if(isO('+')){p++;return upow()}return pow()}
+  function pow(){const b=post();if(isO('^')){p++;const e=upow();return{k:'op',o:'^',a:b,b:e}}return b}
+  function post(){let a=prim();for(;;){if(isO('!')){p++;a={k:'fn',f:'fact',args:[a]}}else if(isO('°')){p++;a={k:'op',o:'*',a,b:{k:'op',o:'/',a:{k:'c',n:'pi'},b:{k:'n',v:180}}}}else break}return a}
+  function prim(){
+    const t=T[p];if(!t)throw MErr('式が途中で終わっています');
+    if(t.t==='N'){p++;return{k:'n',v:t.v}}
+    if(t.t==='K'){p++;return{k:'c',n:t.v}}
+    if(t.t==='I'){p++;return{k:'v',n:t.v}}
+    if(t.t==='F')return fn();
+    if(isO('(')){p++;const sa=absD;absD=0;if(isO(')'))throw MErr('( ) の中が空です');const items=[rel()];while(isO(',')){p++;items.push(rel())}absD=sa;eat(')');return items.length>1?{k:'tuple',items}:items[0]}
+    if(isO('|')){p++;absD++;const a=add();absD--;eat('|');return{k:'fn',f:'abs',args:[a]}}
+    throw MErr('「'+t.v+'」の位置がおかしいです');
+  }
+  function implArg(){let a=pow();while(startsPrim()&&T[p].t!=='F'){a={k:'op',o:'*',a,b:pow(),im:1}}return a}
+  function fn(){
+    let f=T[p++].v,base=null,pe=null;
+    if(f==='log'&&isO('_')){p++;base=prim()}
+    if(isO('^')){p++;pe=upow()}
+    let args;
+    if(isO('(')){p++;const sa=absD;absD=0;if(isO(')'))throw MErr(f+'( ) の中が空です');args=[rel()];while(isO(',')){p++;args.push(rel())}absD=sa;eat(')')}
+    else{if(!startsPrim())throw MErr(f+' の後に式が必要です');args=[implArg()]}
+    let node;
+    if(base)node={k:'fn',f:'logb',args:[base,args[0]]};
+    else if(f==='log'&&args.length===2)node={k:'fn',f:'logb',args};
+    else node={k:'fn',f,args};
+    const need=ARITY[node.f]!=null?ARITY[node.f]:1;
+    if(Array.isArray(need)?need.indexOf(node.args.length)<0:node.args.length!==need)throw MErr(fnLabel(node.f)+' の引数は'+(Array.isArray(need)?need.join('か'):need)+'個です');
+    if(pe)node={k:'op',o:'^',a:node,b:pe};
+    return node;
+  }
+  const r=rel();
+  if(p<T.length){const t=T[p];throw MErr(t.v===')'?'「(」が足りません':'「'+t.v+'」の位置がおかしいです')}
+  return r;
+}
+function fnLabel(f){return({lim:'lim',integral:'∫(積分)',sum:'Σ',nroot:'ⁿ√',logb:'log',C:'C',P:'P',H:'H'})[f]||f}
+
+/* ---------- 数値関数 ---------- */
+function gamma(z){
+  if(z<0.5)return Math.PI/(Math.sin(Math.PI*z)*gamma(1-z));
+  z-=1;const g=7,c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  let x=c[0];for(let i=1;i<g+2;i++)x+=c[i]/(z+i);const t=z+g+0.5;
+  return Math.sqrt(2*Math.PI)*Math.pow(t,z+0.5)*Math.exp(-t)*x;
+}
+function isInt(v){return Math.abs(v-Math.round(v))<1e-9}
+const F={
+  pow(a,b){
+    if(a<0&&!Number.isInteger(b)){
+      for(const q of [3,5,7,9,11]){const pq=b*q;if(Math.abs(pq-Math.round(pq))<1e-9){const pp=Math.round(pq);return (pp%2?-1:1)*Math.pow(-a,b)}}
+      return NaN;
+    }
+    return Math.pow(a,b);
+  },
+  sin:Math.sin,cos:Math.cos,tan:Math.tan,cot:x=>1/Math.tan(x),sec:x=>1/Math.cos(x),csc:x=>1/Math.sin(x),
+  asin:Math.asin,acos:Math.acos,atan:Math.atan,sinh:Math.sinh,cosh:Math.cosh,tanh:Math.tanh,
+  ln:Math.log,log:Math.log,exp:Math.exp,sqrt:Math.sqrt,cbrt:Math.cbrt,abs:Math.abs,floor:Math.floor,ceil:Math.ceil,sign:Math.sign,round:Math.round,
+  logb:(b,x)=>Math.log(x)/Math.log(b),
+  nroot:(n,x)=>F.pow(x,1/n),
+  fact(n){if(n<0&&isInt(n))return NaN;if(isInt(n)){n=Math.round(n);if(n>170)return Infinity;let r=1;for(let i=2;i<=n;i++)r*=i;return r}return gamma(n+1)},
+  P(n,r){if(!isInt(n)||!isInt(r)||r<0||n<0||r>n)return isInt(r)&&r>n&&n>=0?0:NaN;let v=1;for(let i=0;i<r;i++)v*=(n-i);return v},
+  C(n,r){if(!isInt(n)||!isInt(r)||r<0||n<0)return NaN;if(r>n)return 0;r=Math.min(r,n-r);let v=1;for(let i=1;i<=r;i++)v=v*(n-r+i)/i;return Math.round(v)},
+  H(n,r){return F.C(n+r-1,r)},
+  integ(f,a,b){return integrate(f,a,b,true).v},
+  sum(f,a,b){if(!isFinite(a))return NaN;a=Math.ceil(a-1e-9);const inf=(b===Infinity);if(!inf)b=Math.floor(b+1e-9);if(b<a)return 0;if(!inf&&b-a>2e5)return NaN;
+    if(!inf){let s=0;for(let k=a;k<=b;k++)s+=f(k);return s}
+    let s=0,k=a;const M=a+2000;for(;k<M;k++){const t=f(k);s+=t;if(!isFinite(s))return s;if(k>a+30&&Math.abs(t)<1e-17*Math.max(1,Math.abs(s))&&Math.abs(f(k+1))<1e-17*Math.max(1,Math.abs(s)))return s}
+    // オイラー・マクローリン補正で残りを近似
+    const tl=f(M),tl2=f(2*M);if(!isFinite(tl)||!isFinite(tl2))return NaN;
+    if(Math.abs(tl)>1e-300){const pe=-Math.log2(Math.abs(tl2/tl));if(!(pe>1.05)){return Math.sign(tl)===Math.sign(tl2)&&Math.abs(tl2)>0?(tl>0?Infinity:-Infinity):NaN}}
+    const I=integrate(f,M,Infinity,false).v,h=1e-3*M,d1=(f(M+h)-f(M-h))/(2*h);
+    return s+I+tl/2-d1/12},
+  lim(f,a){const r=limit(f,a);const m=r.main;if(m.type==='num')return m.v;if(m.type==='+inf')return Infinity;if(m.type==='-inf')return -Infinity;return NaN}
+};
+
+/* ---------- 積分 (二重指数型) ---------- */
+function tsFinite(f,a,b,fast){
+  const c=(a+b)/2,d=(b-a)/2;let bad=0;
+  const ev=x=>{const v=f(x);if(!isFinite(v)){bad++;return 0}return v};
+  const term=t=>{const u=Math.PI/2*Math.sinh(t),cu=Math.cosh(u),w=Math.PI/2*Math.cosh(t)/(cu*cu);const dist=d*2/(Math.exp(2*u)+1);
+    if(dist<=0)return 0;return w*(ev(b-dist)+ev(a+dist))};
+  let h=1,sum=Math.PI/2*ev(c),prev=NaN,I=NaN;
+  for(let t=h;t<=3.2;t+=h)sum+=term(t);
+  I=d*h*sum;
+  const maxL=fast?5:9;
+  for(let L=1;L<=maxL;L++){
+    h/=2;for(let t=h;t<=3.2;t+=2*h)sum+=term(t);
+    prev=I;I=d*h*sum;
+    if(L>=3&&Math.abs(I-prev)<=1e-12*Math.max(1,Math.abs(I)))break;
+  }
+  return{v:I,err:Math.abs(I-prev),bad};
+}
+function integrate(f,a,b,fast){
+  if(isNaN(a)||isNaN(b))return{v:NaN};
+  if(a===b)return{v:0,err:0,bad:0};
+  if(a>b){const r=integrate(f,b,a,fast);return{v:-r.v,err:r.err,bad:r.bad}}
+  if(a===-Infinity&&b===Infinity){const r1=integrate(f,-Infinity,0,fast),r2=integrate(f,0,Infinity,fast);return{v:r1.v+r2.v,err:(r1.err||0)+(r2.err||0),bad:(r1.bad||0)+(r2.bad||0),inf:1}}
+  if(b===Infinity){const g=t=>{const s=1-t;return f(a+t/s)/(s*s)};const r=tsFinite(g,0,1,fast);r.inf=1;return r}
+  if(a===-Infinity){const g=t=>{const s=1-t;return f(b-t/s)/(s*s)};const r=tsFinite(g,0,1,fast);r.inf=1;return r}
+  return tsFinite(f,a,b,fast);
+}
+
+/* ---------- 極限 ---------- */
+function sideLimit(f,a,s){
+  // s: +1 右, -1 左, 'inf' / '-inf'
+  const hs=[1e-1,1e-2,1e-3,1e-4,1e-5];/* h→0 の列 */
+  const vals=hs.map(h=>{let x;if(s==='inf')x=1/h*10;else if(s==='-inf')x=-1/h*10;else x=a+s*h;return f(x)});
+  const v=vals.slice(-3);
+  if(v.some(x=>isNaN(x)))return{type:'nan'};
+  const big=vals.map(Math.abs);
+  if(vals.slice(-2).every(x=>!isFinite(x))||(big[4]>1e6&&big[4]>big[3]*3&&big[3]>big[2]*3&&Math.sign(vals[4])===Math.sign(vals[3]))){
+    return{type:vals[4]>0?'+inf':'-inf'};
+  }
+  if(!v.every(isFinite))return{type:'nan'};
+  const R1=(10*vals[3]-vals[2])/9,R2=(10*vals[4]-vals[3])/9;
+  const sc=Math.max(1,Math.abs(R2));
+  if(Math.abs(R2-R1)<1e-5*sc||Math.abs(vals[4]-vals[3])<1e-7*sc)return{type:'num',v:Math.abs(R2-R1)<1e-5*sc?R2:vals[4]};
+  // 振動チェック
+  return{type:'osc'};
+}
+function limit(f,a,dir){
+  if(a===Infinity)return{main:sideLimit(f,0,'inf'),one:1};
+  if(a===-Infinity)return{main:sideLimit(f,0,'-inf'),one:1};
+  const R=dir==='-'?null:sideLimit(f,a,1),L=dir==='+'?null:sideLimit(f,a,-1);
+  if(dir==='+')return{main:R,R};
+  if(dir==='-')return{main:L,L};
+  let main;
+  if(R.type==='num'&&L.type==='num'){main=Math.abs(R.v-L.v)<1e-5*Math.max(1,Math.abs(R.v))?{type:'num',v:(R.v+L.v)/2}:{type:'diff'}}
+  else if(R.type===L.type&&(R.type==='+inf'||R.type==='-inf'))main={type:R.type};
+  else main={type:'diff'};
+  return{main,R,L};
+}
+
+/* ---------- AST ユーティリティ ---------- */
+const N=v=>({k:'n',v}),add=(a,b)=>({k:'op',o:'+',a,b}),sub=(a,b)=>({k:'op',o:'-',a,b}),mul=(a,b)=>({k:'op',o:'*',a,b}),div=(a,b)=>({k:'op',o:'/',a,b}),pw=(a,b)=>({k:'op',o:'^',a,b}),neg=a=>({k:'neg',a}),fn=(f,...args)=>({k:'fn',f,args});
+function has(n,v){
+  if(!n)return false;
+  if(n.k==='v')return n.n===v;
+  if(n.k==='n'||n.k==='c')return false;
+  if(n.k==='fn'&&n.f==='lim'&&v==='x')return has(n.args[1],v);
+  if(n.k==='fn'&&n.f==='integral'&&v==='x')return has(n.args[1],v)||has(n.args[2],v);
+  if(n.k==='fn'&&n.f==='sum'&&v==='k')return has(n.args[1],v)||has(n.args[2],v);
+  if(n.k==='fn'&&n.f==='diff'&&v==='x')return true;
+  return has(n.a,v)||has(n.b,v)||(n.args||[]).some(x=>has(x,v))||(n.items||[]).some(x=>has(x,v));
+}
+function freeVars(n,out,bound){
+  out=out||new Set();bound=bound||new Set();
+  if(!n)return out;
+  if(n.k==='v'){if(!bound.has(n.n))out.add(n.n);return out}
+  if(n.k==='fn'&&n.f==='lim'){const b2=new Set(bound);b2.add('x');freeVars(n.args[0],out,b2);freeVars(n.args[1],out,bound);return out}
+  if(n.k==='fn'&&(n.f==='integral'||n.f==='sum')){const b2=new Set(bound);b2.add(n.f==='sum'?'k':'x');freeVars(n.args[0],out,b2);freeVars(n.args[1],out,bound);freeVars(n.args[2],out,bound);return out}
+  if(n.k==='fn'&&n.f==='diff'){freeVars(n.args[0],out,bound);out.add('x');return out}
+  ['a','b'].forEach(k=>n[k]&&freeVars(n[k],out,bound));(n.args||[]).forEach(x=>freeVars(x,out,bound));(n.items||[]).forEach(x=>freeVars(x,out,bound));
+  return out;
+}
+function subst(n,v,r){
+  if(!n)return n;
+  if(n.k==='v')return n.n===v?r:n;
+  if(n.k==='n'||n.k==='c')return n;
+  const o=Object.assign({},n);
+  if(n.a)o.a=subst(n.a,v,r);if(n.b)o.b=subst(n.b,v,r);
+  if(n.args){if(n.k==='fn'&&((n.f==='integral'&&v==='x')||(n.f==='sum'&&v==='k')))o.args=[n.args[0],subst(n.args[1],v,r),subst(n.args[2],v,r)];else o.args=n.args.map(x=>subst(x,v,r))}
+  if(n.items)o.items=n.items.map(x=>subst(x,v,r));
+  return o;
+}
+function key(n){return JSON.stringify(n,(k,v)=>k==='im'?undefined:v)}
+function same(a,b){return key(a)===key(b)}
+
+/* ---------- 記号微分 ---------- */
+function D(n,v){
+  if(!has(n,v))return N(0);
+  switch(n.k){
+    case 'v':return N(1);
+    case 'neg':return neg(D(n.a,v));
+    case 'op':{const a=n.a,b=n.b;
+      if(n.o==='+')return add(D(a,v),D(b,v));
+      if(n.o==='-')return sub(D(a,v),D(b,v));
+      if(n.o==='*'){if(!has(a,v))return mul(a,D(b,v));if(!has(b,v))return mul(b,D(a,v));return add(mul(D(a,v),b),mul(a,D(b,v)))}
+      if(n.o==='/'){if(!has(b,v))return div(D(a,v),b);return div(sub(mul(D(a,v),b),mul(a,D(b,v))),pw(b,N(2)))}
+      if(n.o==='^'){
+        if(!has(b,v))return mul(mul(b,pw(a,S(sub(b,N(1))))),D(a,v));
+        if(!has(a,v))return mul(mul(n,a.k==='c'&&a.n==='e'?N(1):fn('ln',a)),D(b,v));
+        return mul(n,add(mul(D(b,v),fn('ln',a)),div(mul(b,D(a,v)),a)));
+      }
+      break}
+    case 'fn':{
+      const f=n.f;
+      if(f==='diff')return D(S(D(n.args[0],'x')),v);
+      if(f==='lim')throw MErr('lim を含む式は微分できません');
+      if(f==='integral'){const g=n.args[0],lo=n.args[1],hi=n.args[2];return sub(mul(subst(g,'x',hi),D(hi,v)),mul(subst(g,'x',lo),D(lo,v)))}
+      if(f==='logb'){const bs=n.args[0],u=n.args[1];if(has(bs,v))return D(div(fn('ln',u),fn('ln',bs)),v);return div(D(u,v),mul(u,fn('ln',bs)))}
+      if(f==='nroot')return D(pw(n.args[1],div(N(1),n.args[0])),v);
+      const u=n.args[0],du=D(u,v);
+      const M={
+        sin:()=>fn('cos',u),cos:()=>neg(fn('sin',u)),tan:()=>div(N(1),pw(fn('cos',u),N(2))),
+        cot:()=>neg(div(N(1),pw(fn('sin',u),N(2)))),sec:()=>mul(fn('sec',u),fn('tan',u)),csc:()=>neg(mul(fn('csc',u),fn('cot',u))),
+        asin:()=>div(N(1),fn('sqrt',sub(N(1),pw(u,N(2))))),acos:()=>neg(div(N(1),fn('sqrt',sub(N(1),pw(u,N(2)))))),atan:()=>div(N(1),add(N(1),pw(u,N(2)))),
+        sinh:()=>fn('cosh',u),cosh:()=>fn('sinh',u),tanh:()=>div(N(1),pw(fn('cosh',u),N(2))),
+        ln:()=>div(N(1),u),log:()=>div(N(1),u),exp:()=>fn('exp',u),
+        sqrt:()=>div(N(1),mul(N(2),fn('sqrt',u))),cbrt:()=>div(N(1),mul(N(3),pw(fn('cbrt',u),N(2)))),abs:()=>div(u,fn('abs',u))
+      };
+      if(!M[f])throw MErr(fnLabel(f)+' は微分できません');
+      return mul(M[f](),du);
+    }
+  }
+  throw MErr('この式は微分できません');
+}
+/* ---------- 簡約 ---------- */
+function S1(n){
+  const isN=(x,v)=>x&&x.k==='n'&&(v===undefined||Math.abs(x.v-v)<1e-15);
+  if(n.k==='op'){
+    const a=S1(n.a),b=S1(n.b),o=n.o;
+    if(isN(a)&&isN(b)){
+      let r;if(o==='+')r=a.v+b.v;else if(o==='-')r=a.v-b.v;else if(o==='*')r=a.v*b.v;else if(o==='/')r=a.v/b.v;else r=Math.pow(a.v,b.v);
+      if(isFinite(r)&&(o!=='/'&&o!=='^'||isInt(r))&&Math.abs(r)<1e12)return N(isInt(r)?Math.round(r):r);
+      if(o==='/'&&isInt(a.v)&&isInt(b.v)){let g=gcd(Math.abs(a.v),Math.abs(b.v));let p=a.v/g,q=b.v/g;if(q<0){p=-p;q=-q}if(g>1||b.v<0)return q===1?N(p):div(N(p),N(q))}
+    }
+    if(o==='+'){if(isN(a,0))return b;if(isN(b,0))return a;if(b.k==='neg')return S1(sub(a,b.a));if(isN(b)&&b.v<0)return sub(a,N(-b.v));if(a.k==='neg')return S1(sub(b,a.a));if(same(a,b))return mul(N(2),a)}
+    if(o==='-'){if(isN(b,0))return a;if(isN(a,0))return S1(neg(b));if(b.k==='neg')return add(a,b.a);if(isN(b)&&b.v<0)return add(a,N(-b.v));if(same(a,b))return N(0)}
+    if(o==='*'){
+      if(isN(a,0)||isN(b,0))return N(0);if(isN(a,1))return b;if(isN(b,1))return a;
+      if(isN(a,-1))return S1(neg(b));if(isN(b,-1))return S1(neg(a));
+      if(isN(b)&&!isN(a))return S1(mul(b,a));
+      if(isN(a)&&b.k==='op'&&b.o==='*'&&isN(b.a))return S1(mul(N(a.v*b.a.v),b.b));
+      if(isN(a)&&b.k==='op'&&b.o==='/'&&isN(b.a))return S1(div(N(a.v*b.a.v),b.b));
+      if(a.k==='neg')return S1(neg(mul(a.a,b)));if(b.k==='neg')return S1(neg(mul(a,b.a)));
+      if(!isN(a)&&b.k==='op'&&b.o==='*'&&isN(b.a))return S1(mul(b.a,mul(a,b.b)));
+      if(same(a,b))return pw(a,N(2));
+      if(b.k==='op'&&b.o==='^'&&same(a,b.a)&&isN(b.b))return pw(a,N(b.b.v+1));
+      if(a.k==='op'&&a.o==='^'&&same(a.a,b)&&isN(a.b))return pw(b,N(a.b.v+1));
+      if(a.k==='op'&&a.o==='^'&&b.k==='op'&&b.o==='^'&&same(a.a,b.a))return S1(pw(a.a,add(a.b,b.b)));
+      if(a.k==='op'&&a.o==='/'&&isN(a.a,1))return S1(div(b,a.b));
+      if(b.k==='op'&&b.o==='/'&&isN(b.a,1))return S1(div(a,b.b));
+    }
+    if(o==='/'){
+      if(isN(a,0))return N(0);if(isN(b,1))return a;if(same(a,b))return N(1);
+      if(a.k==='neg')return S1(neg(div(a.a,b)));
+      if(a.k==='op'&&a.o==='*'&&isN(a.a)&&isN(b)&&isInt(a.a.v)&&isInt(b.v)){const g=gcd(Math.abs(a.a.v),Math.abs(b.v));if(g>1)return S1(div(mul(N(a.a.v/g),a.b),N(b.v/g)))}
+      if(a.k==='op'&&a.o==='*'&&isN(a.a)&&b.k==='op'&&b.o==='*'&&isN(b.a)&&isInt(a.a.v)&&isInt(b.a.v)){const g=gcd(Math.abs(a.a.v),Math.abs(b.a.v));if(g>1)return S1(div(mul(N(a.a.v/g),a.b),mul(N(b.a.v/g),b.b)))}
+      if(a.k==='op'&&a.o==='^'&&same(a.a,b)&&isN(a.b))return S1(pw(b,N(a.b.v-1)));
+      if(isN(a)&&b.k==='op'&&b.o==='*'&&isN(b.a)&&isInt(a.v)&&isInt(b.a.v)){const g=gcd(Math.abs(a.v),Math.abs(b.a.v));if(g>1)return S1(div(N(a.v/g),mul(N(b.a.v/g),b.b)))}
+    }
+    if(o==='^'){
+      if(isN(b,0))return N(1);if(isN(b,1))return a;if(isN(a,1))return N(1);
+      if(a.k==='op'&&a.o==='^'&&isN(a.b)&&isN(b))return pw(a.a,N(a.b.v*b.v));
+      if(isN(b,0.5))return fn('sqrt',a);
+      if(a.k==='fn'&&a.f==='sqrt'&&isN(b,2))return a.args[0];
+    }
+    return{k:'op',o,a,b,im:n.im};
+  }
+  if(n.k==='neg'){const a=S1(n.a);if(isN(a))return N(-a.v);if(a.k==='neg')return a.a;if(a.k==='op'&&a.o==='*'&&isN(a.a))return mul(N(-a.a.v),a.b);if(a.k==='op'&&a.o==='/'&&isN(a.a))return div(N(-a.a.v),a.b);if(a.k==='op'&&a.o==='-')return sub(a.b,a.a);return neg(a)}
+  if(n.k==='fn'){const args=n.args.map(S1);
+    if(args.length===1&&isN(args[0])){const x=args[0].v;
+      if(n.f==='sqrt'&&x>=0&&isInt(Math.sqrt(x)))return N(Math.round(Math.sqrt(x)));
+      if((n.f==='sin'||n.f==='tan')&&x===0)return N(0);if(n.f==='cos'&&x===0)return N(1);
+      if((n.f==='ln'||n.f==='log')&&x===1)return N(0);if(n.f==='exp'&&x===0)return N(1);
+    }
+    if((n.f==='ln'||n.f==='log')&&args[0].k==='c'&&args[0].n==='e')return N(1);
+    if((n.f==='ln'||n.f==='log')&&args[0].k==='fn'&&args[0].f==='exp')return args[0].args[0];
+    return{k:'fn',f:n.f,args};
+  }
+  if(n.k==='rel')return{k:'rel',o:n.o,a:S1(n.a),b:S1(n.b)};
+  if(n.k==='tuple')return{k:'tuple',items:n.items.map(S1)};
+  return n;
+}
+function S(n){let cur=n,k0=key(n);for(let i=0;i<8;i++){const nx=S1(cur),k1=key(nx);if(k1===k0)return nx;cur=nx;k0=k1}return cur}
+function gcd(a,b){a=Math.round(a);b=Math.round(b);while(b){[a,b]=[b,a%b]}return a||1}
+function deriv(n,v){return S(D(n,v||'x'))}
+
+/* ---------- 記号積分（基本形のみ） ---------- */
+function linCoef(u,v){ // u = p v + q （p,q 定数）なら [p,q]
+  const d=S(D(u,v));if(has(d,v))return null;
+  return[d,S(sub(u,mul(d,{k:'v',n:v})))];
+}
+function integSym(n,v){
+  v=v||'x';
+  if(!has(n,v))return mul(n,{k:'v',n:v});
+  const pc=polyOf(n,v);
+  if(pc&&pc.length>1){let t=null;const X={k:'v',n:v};
+    for(let i=pc.length-1;i>=0;i--){const c=pc[i];if(Math.abs(c)<1e-14)continue;const e=i+1;const r=ratApprox(c/e,10000,1e-12);
+      const xp=e===1?X:pw(X,N(e));let term,neg0=false;
+      if(r){let p=r[0];const q=r[1];if(p<0){neg0=true;p=-p}const nu=p===1?xp:mul(N(p),xp);term=q===1?nu:div(nu,N(q))}else{let cc=c/e;if(cc<0){neg0=true;cc=-cc}term=mul(N(cc),xp)}
+      if(!t)t=neg0?neg(term):term;else t=neg0?sub(t,term):add(t,term)}
+    return t}
+  if(n.k==='op'&&(n.o==='+'||n.o==='-')){const A=integSym(n.a,v),B=integSym(n.b,v);if(!A||!B)return null;return{k:'op',o:n.o,a:A,b:B}}
+  if(n.k==='neg'){const A=integSym(n.a,v);return A?neg(A):null}
+  if(n.k==='op'&&n.o==='*'){if(!has(n.a,v)){const B=integSym(n.b,v);return B?mul(n.a,B):null}if(!has(n.b,v)){const A=integSym(n.a,v);return A?mul(n.b,A):null}
+    // 多項式×多項式は展開
+    const pa=polyOf(n.a,v),pb=polyOf(n.b,v);if(pa&&pb)return integSym(polyToAst(polyMul(pa,pb),v),v);return null}
+  if(n.k==='op'&&n.o==='/'&&!has(n.b,v)){const A=integSym(n.a,v);return A?div(A,n.b):null}
+  if(n.k==='op'&&n.o==='/'&&!has(n.a,v)){ // c/(px+q)
+    const lc=linCoef(n.b,v);if(lc){return S(mul(div(n.a,lc[0]),fn('ln',fn('abs',n.b))))}
+    if(n.b.k==='op'&&n.b.o==='^'&&!has(n.b.b,v)){const lc2=linCoef(n.b.a,v);if(lc2)return integSym(mul(n.a,pw(n.b.a,neg(n.b.b))),v)}
+    return null}
+  if(n.k==='v'&&n.n===v)return div(pw(n,N(2)),N(2));
+  if(n.k==='op'&&n.o==='^'){
+    if(!has(n.b,v)){const lc=linCoef(n.a,v);if(!lc)return null;const e=n.b;
+      if(e.k==='n'&&e.v===-1)return S(div(fn('ln',fn('abs',n.a)),lc[0]));
+      if(e.k==='neg'&&e.a.k==='n'&&e.a.v===1)return S(div(fn('ln',fn('abs',n.a)),lc[0]));
+      const e1=S(add(e,N(1)));return S(div(pw(n.a,e1),mul(lc[0],e1)))}
+    if(!has(n.a,v)){const lc=linCoef(n.b,v);if(!lc)return null;
+      if(n.a.k==='c'&&n.a.n==='e')return S(div(n,lc[0]));
+      return S(div(n,mul(lc[0],fn('ln',n.a))))}
+    return null;
+  }
+  if(n.k==='fn'&&n.args.length===1){const u=n.args[0],lc=linCoef(u,v);if(!lc)return null;const p=lc[0];
+    const M={sin:()=>neg(fn('cos',u)),cos:()=>fn('sin',u),exp:()=>fn('exp',u),sqrt:()=>mul(div(N(2),N(3)),pw(u,div(N(3),N(2)))),
+      tan:()=>neg(fn('ln',fn('abs',fn('cos',u)))),ln:()=>sub(mul(u,fn('ln',u)),u),log:()=>sub(mul(u,fn('log',u)),u),sinh:()=>fn('cosh',u),cosh:()=>fn('sinh',u)};
+    if(!M[n.f])return null;return S(div(M[n.f](),p));
+  }
+  return null;
+}
+function polyOf(n,v){ // 係数配列 or null
+  if(!has(n,v)){const c=evalConst(n);return isFinite(c)?[c]:null}
+  if(n.k==='v')return[0,1];
+  if(n.k==='neg'){const a=polyOf(n.a,v);return a?a.map(x=>-x):null}
+  if(n.k==='op'){
+    if(n.o==='+'||n.o==='-'){const a=polyOf(n.a,v),b=polyOf(n.b,v);if(!a||!b)return null;const r=[];for(let i=0;i<Math.max(a.length,b.length);i++)r[i]=(a[i]||0)+(n.o==='+'?1:-1)*(b[i]||0);return r}
+    if(n.o==='*'){const a=polyOf(n.a,v),b=polyOf(n.b,v);return a&&b?polyMul(a,b):null}
+    if(n.o==='/'&&!has(n.b,v)){const a=polyOf(n.a,v),c=evalConst(n.b);return a&&c?a.map(x=>x/c):null}
+    if(n.o==='^'&&n.b.k==='n'&&Number.isInteger(n.b.v)&&n.b.v>=0&&n.b.v<=12){const a=polyOf(n.a,v);if(!a)return null;let r=[1];for(let i=0;i<n.b.v;i++)r=polyMul(r,a);return r}
+  }
+  return null;
+}
+function polyMul(a,b){const r=new Array(a.length+b.length-1).fill(0);a.forEach((x,i)=>b.forEach((y,j)=>{r[i+j]+=x*y}));return r}
+function polyToAst(c,v){let t=null;for(let i=c.length-1;i>=0;i--){if(Math.abs(c[i])<1e-14)continue;const m=i===0?N(c[i]):mul(N(c[i]),i===1?{k:'v',n:v}:pw({k:'v',n:v},N(i)));t=t?add(t,m):m}return S(t||N(0))}
+function evalConst(n){try{const f=compile(n,[]);return f({},F)}catch(e){return NaN}}
+
+/* ---------- コンパイル ---------- */
+function vid(n){return n==='θ'?'th':n}
+function js(n,bound){
+  switch(n.k){
+    case 'n':return '('+n.v+')';
+    case 'c':return n.n==='pi'?'Math.PI':n.n==='e'?'Math.E':'Infinity';
+    case 'v':return bound.has(n.n)?vid(n.n):'P['+JSON.stringify(n.n)+']';
+    case 'neg':return '(-'+js(n.a,bound)+')';
+    case 'op':{const a=js(n.a,bound),b=js(n.b,bound);if(n.o==='^')return 'F.pow('+a+','+b+')';return '('+a+n.o+b+')'}
+    case 'fn':{
+      if(n.f==='diff')return js(deriv(n.args[0],'x'),bound);
+      if(n.f==='lim'){const nb=new Set(bound);nb.add('x');return 'F.lim(function(x){return '+js(n.args[0],nb)+'},'+js(n.args[1],bound)+')'}
+      if(n.f==='integral'||n.f==='sum'){const bv=n.f==='sum'?'k':'x';const nb=new Set(bound);nb.add(bv);
+        return 'F.'+(n.f==='sum'?'sum':'integ')+'(function('+bv+'){return '+js(n.args[0],nb)+'},'+js(n.args[1],bound)+','+js(n.args[2],bound)+')'}
+      return 'F.'+n.f+'('+n.args.map(a=>js(a,bound)).join(',')+')';
+    }
+    case 'rel':return '('+js(n.a,bound)+'-('+js(n.b,bound)+'))';
+    case 'tuple':throw MErr('ここでは ( , ) は使えません');
+  }
+  throw MErr('式を解釈できません');
+}
+function compile(node,vars){
+  const b=new Set(vars);const body='return '+js(node,b)+';';
+  const fnc=new Function(...vars.map(vid),'P','F',body);
+  return function(){const args=Array.prototype.slice.call(arguments);return fnc.apply(null,args)};
+}
+// vars 順に値を受け取り、最後に P を渡す関数を作る
+function makeFn(node,vars,P){const f=new Function(...vars.map(vid),'P','F','return '+js(node,new Set(vars))+';');return function(){const a=Array.prototype.slice.call(arguments,0,vars.length);a.push(P,F);try{return f.apply(null,a)}catch(e){return NaN}}}
+
+/* ---------- 表示 ---------- */
+const PREC={rel:0,'+':1,'-':1,'*':2,'/':2,neg:3,'^':4};
+function prec(n){if(n.k==='rel')return 0;if(n.k==='op')return PREC[n.o];if(n.k==='neg')return 3;if(n.k==='n'&&n.v<0)return 3;return 5}
+function fmt(v,sig){
+  if(v===Infinity)return '∞';if(v===-Infinity)return '−∞';if(isNaN(v))return '未定義';
+  if(Math.abs(v)<1e-13)return '0';
+  if(Math.abs(v-Math.round(v))<1e-10*Math.max(1,Math.abs(v))&&Math.abs(v)<1e15)return String(Math.round(v)).replace('-','−');
+  let s=Number(v).toPrecision(sig||10);
+  if(s.indexOf('e')>=0){const m=s.split('e');let a=m[0];if(a.indexOf('.')>=0)a=a.replace(/0+$/,'').replace(/\.$/,'');return (a+'×10^'+(+m[1])).replace(/-/g,'−')}
+  if(s.indexOf('.')>=0)s=s.replace(/0+$/,'').replace(/\.$/,'');
+  return s.replace('-','−');
+}
+function fmtH(v,sig){const s=fmt(v,sig);const i=s.indexOf('×10^');if(i<0)return s;return s.slice(0,i)+'×10<sup>'+s.slice(i+4)+'</sup>'}
+function numTxt(v){if(Math.abs(v-Math.round(v))<1e-12)return String(Math.round(v));return String(+v.toPrecision(12))}
+function txt(n){
+  const P=(c,p)=>prec(c)<p?'('+txt(c)+')':txt(c);
+  switch(n.k){
+    case 'n':return numTxt(n.v);
+    case 'c':return n.n==='pi'?'π':n.n==='inf'?'∞':'e';
+    case 'v':return n.n;
+    case 'neg':return '-'+P(n.a,3);
+    case 'rel':return txt(n.a)+({'<=':'≤','>=':'≥'}[n.o]||n.o)+txt(n.b);
+    case 'tuple':return '('+n.items.map(txt).join(', ')+')';
+    case 'op':{
+      if(n.o==='+')return txt(n.a)+'+'+txt(n.b);
+      if(n.o==='-')return txt(n.a)+'-'+P(n.b,2);
+      if(n.o==='*'){const a=P(n.a,2),b=P(n.b,2);if(n.a.k==='n'&&n.a.v>=0&&(n.b.k==='v'||n.b.k==='c'||n.b.k==='fn'||(n.b.k==='op'&&n.b.o==='^'&&n.b.a.k!=='n')))return a+b;return a+'*'+b}
+      if(n.o==='/')return P(n.a,2)+'/'+P(n.b,3);
+      if(n.o==='^')return P(n.a,5)+'^'+(prec(n.b)<5||n.b.k==='n'&&String(numTxt(n.b.v)).length>1&&!Number.isInteger(n.b.v)?'('+txt(n.b)+')':txt(n.b));
+    }
+    case 'fn':{
+      const A=n.args.map(txt);
+      if(n.f==='fact')return P(n.args[0],5)+'!';
+      if(n.f==='logb')return 'log_('+A[0]+')('+A[1]+')';
+      if(n.f==='sqrt')return '√('+A[0]+')';
+      if(n.f==='cbrt')return '∛('+A[0]+')';
+      return n.f+'('+A.join(',')+')';
+    }
+  }
+  return '';
+}
+const FN_DISP={asin:'sin<sup>−1</sup>',acos:'cos<sup>−1</sup>',atan:'tan<sup>−1</sup>'};
+function vh(name){return '<i class="mx-v">'+name+'</i>'}
+function html(n){
+  const P=(c,p)=>prec(c)<p?'<span class="mx-p">(</span>'+html(c)+'<span class="mx-p">)</span>':html(c);
+  const simpleArg=a=>a.k==='v'||a.k==='n'&&a.v>=0||a.k==='c'||(a.k==='op'&&a.o==='*'&&a.im&&a.a.k==='n'&&(a.b.k==='v'||a.b.k==='c'));
+  switch(n.k){
+    case 'n':return '<span class="mx-n">'+fmtH(n.v,12)+'</span>';
+    case 'c':return n.n==='pi'?'<span class="mx-n">π</span>':n.n==='inf'?'<span class="mx-n">∞</span>':vh('e');
+    case 'v':return vh(n.n);
+    case 'neg':return '−'+P(n.a,3);
+    case 'rel':return html(n.a)+'<span class="mx-o">'+({'<=':'≤','>=':'≥','<':'&lt;','>':'&gt;'}[n.o]||n.o)+'</span>'+html(n.b);
+    case 'tuple':return '<span class="mx-p">(</span>'+n.items.map(html).join('<span class="mx-c">, </span>')+'<span class="mx-p">)</span>';
+    case 'op':{
+      if(n.o==='+')return html(n.a)+'<span class="mx-o">+</span>'+html(n.b);
+      if(n.o==='-')return html(n.a)+'<span class="mx-o">−</span>'+P(n.b,2);
+      if(n.o==='*'){
+        const a=P(n.a,2),b=P(n.b,2);
+        const numA=n.a.k==='n'||(n.a.k==='op'&&n.a.o==='^'&&n.a.a.k==='n')||n.a.k==='neg'&&n.a.a.k==='n';
+        const numB=n.b.k==='n'||(n.b.k==='op'&&n.b.o==='^'&&n.b.a.k==='n')||(n.b.k==='op'&&n.b.o==='/')||n.b.k==='neg';
+        if(numB)return a+'<span class="mx-o">·</span>'+b;
+        if(numA||!n.im&&n.a.k!=='n')return a+(numA?'':'<span class="mx-th"></span>')+b;
+        return a+b;
+      }
+      if(n.o==='/')return '<span class="mx-f"><span class="mx-fn">'+html(n.a)+'</span><span class="mx-fd">'+html(n.b)+'</span></span>';
+      if(n.o==='^'){
+        if(n.a.k==='fn'&&/^(sin|cos|tan|cot|sec|csc|sinh|cosh|tanh|ln|log)$/.test(n.a.f)&&n.b.k==='n'&&n.b.v>0){const u=n.a.args[0];return '<span class="mx-fnm">'+n.a.f+'</span><sup>'+html(n.b)+'</sup>'+(simpleArg(u)?'<span class="mx-th"></span>'+html(u):P({k:'tuple',items:[u]},9))}
+        const base=(n.a.k==='fn'&&n.a.f!=='abs'&&n.a.f!=='fact')||prec(n.a)<5||(n.a.k==='n'&&n.a.v<0)?'<span class="mx-p">(</span>'+html(n.a)+'<span class="mx-p">)</span>':html(n.a);
+        return base+'<sup>'+html(n.b)+'</sup>';
+      }
+    }
+    case 'fn':{
+      const A=n.args,f=n.f;
+      if(f==='sqrt')return '<span class="mx-rt">√<span class="mx-rad">'+html(A[0])+'</span></span>';
+      if(f==='cbrt')return '<span class="mx-rt"><sup class="mx-ri">3</sup>√<span class="mx-rad">'+html(A[0])+'</span></span>';
+      if(f==='nroot')return '<span class="mx-rt"><sup class="mx-ri">'+html(A[0])+'</sup>√<span class="mx-rad">'+html(A[1])+'</span></span>';
+      if(f==='abs')return '<span class="mx-p">|</span>'+html(A[0])+'<span class="mx-p">|</span>';
+      if(f==='fact')return P(A[0],5)+'!';
+      if(f==='exp')return vh('e')+'<sup>'+html(A[0])+'</sup>';
+      if(f==='C'||f==='P'||f==='H')return '<sub>'+html(A[0])+'</sub><span class="mx-fnm">'+f+'</span><sub>'+html(A[1])+'</sub>';
+      if(f==='logb')return '<span class="mx-fnm">log</span><sub>'+html(A[0])+'</sub>'+(simpleArg(A[1])?'<span class="mx-th"></span>'+html(A[1]):'<span class="mx-p">(</span>'+html(A[1])+'<span class="mx-p">)</span>');
+      if(f==='diff')return '<span class="mx-f mx-sm"><span class="mx-fn">d</span><span class="mx-fd">d'+vh('x')+'</span></span><span class="mx-p">(</span>'+html(A[0])+'<span class="mx-p">)</span>';
+      if(f==='lim')return '<span class="mx-limw"><span class="mx-fnm">lim</span><small>'+vh('x')+'→'+html(A[1])+'</small></span>'+P(A[0],2);
+      if(f==='integral')return '<span class="mx-big">∫</span><span class="mx-lim"><span>'+html(A[2])+'</span><span>'+html(A[1])+'</span></span>'+html(A[0])+'<span class="mx-th"></span>d'+vh('x');
+      if(f==='sum')return '<span class="mx-sig"><span>'+html(A[2])+'</span><b>Σ</b><span>'+vh('k')+'='+html(A[1])+'</span></span>'+P(A[0],2);
+      const name=FN_DISP[f]||('<span class="mx-fnm">'+f+'</span>');
+      return name+(simpleArg(A[0])?'<span class="mx-th"></span>'+html(A[0]):'<span class="mx-p">(</span>'+A.map(html).join(', ')+'<span class="mx-p">)</span>');
+    }
+  }
+  return '';
+}
+
+/* ---------- 厳密値の推定 ---------- */
+function ratApprox(v,maxDen,tol){
+  const sg=v<0?-1:1;v=Math.abs(v);let h1=1,h0=0,k1=0,k0=1,x=v;
+  for(let i=0;i<24;i++){const a=Math.floor(x);const h2=a*h1+h0,k2=a*k1+k0;if(k2>maxDen)break;h0=h1;h1=h2;k0=k1;k1=k2;
+    if(Math.abs(v-h1/k1)<=tol*Math.max(1,v))return[sg*h1,k1];const fr=x-a;if(fr<1e-14)break;x=1/fr}
+  return null;
+}
+function fracH(p,q,suf){ // p/q × suf
+  const sg=p<0?'−':'';p=Math.abs(p);
+  const num=(p===1&&suf?'':String(p))+(suf||'');
+  if(q===1)return sg+(num||'1');
+  return sg+'<span class="mx-f"><span class="mx-fn">'+(num||'1')+'</span><span class="mx-fd">'+q+'</span></span>';
+}
+function sqrtSimp(n){let o=1,i=n;for(let f=2;f*f<=i;f++){while(i%(f*f)===0){i/=f*f;o*=f}}return[o,i]}
+function rootH(n){return '√<span class="mx-rad">'+n+'</span>'}
+function guess(v,tol){
+  tol=tol||1e-9;
+  if(!isFinite(v)||Math.abs(v)<1e-14)return null;
+  if(Math.abs(v-Math.round(v))<=tol*Math.max(1,Math.abs(v)))return null;
+  let r=ratApprox(v,1000,tol);if(r)return fracH(r[0],r[1]);
+  r=ratApprox(v/Math.PI,72,tol);if(r)return fracH(r[0],r[1],'π');
+  for(const n of [2,3,5,6,7,10,11,13,14,15,17,19,21]){r=ratApprox(v/Math.sqrt(n),60,tol);if(r)return fracH(r[0],r[1],'<span class="mx-rt">'+rootH(n)+'</span>')}
+  r=ratApprox(v*v,500,tol);if(r&&r[0]>0){const[o,i]=sqrtSimp(r[0]*r[1]);const sg=v<0?-1:1;const g=gcd(o,r[1]);return fracH(sg*o/g,r[1]/g,'<span class="mx-rt">'+rootH(i)+'</span>')}
+  r=ratApprox(v/(Math.PI*Math.PI),72,tol);if(r)return fracH(r[0],r[1],'π<sup>2</sup>');
+  r=ratApprox(v/Math.E,50,tol);if(r)return fracH(r[0],r[1],'<i class="mx-v">e</i>');
+  r=ratApprox(v*Math.PI,50,tol);if(r){const sg=r[0]<0?'−':'';return sg+'<span class="mx-f"><span class="mx-fn">'+Math.abs(r[0])+'</span><span class="mx-fd">'+(r[1]===1?'':r[1])+'π</span></span>'}
+  for(const n of [2,3,5,7,10]){r=ratApprox(v/Math.log(n),30,tol);if(r)return fracH(r[0],r[1],'<span class="mx-fnm">log</span><span class="mx-th"></span>'+n)}
+  for(const n of [2,3,5]){for(let q=1;q<=12;q++){for(let b=-8;b<=8;b++){if(!b)continue;const a=v*q-b*Math.sqrt(n);if(Math.abs(a-Math.round(a))<tol*Math.max(1,Math.abs(v*q))*4&&Math.round(a)!==0){
+    const A=Math.round(a),g=gcd(gcd(Math.abs(A),Math.abs(b)),q);const A2=A/g,b2=b/g,q2=q/g;
+    const numer=A2+(b2<0?'−':'+')+(Math.abs(b2)===1?'':Math.abs(b2))+'<span class="mx-rt">'+rootH(n)+'</span>';
+    return q2===1?numer.replace('-','−'):'<span class="mx-f"><span class="mx-fn">'+numer.replace(/^-/,'−')+'</span><span class="mx-fd">'+q2+'</span></span>'}}}}
+  return null;
+}
+function evalStr(src,P){const ast=parse(src);const fv=[...freeVars(ast)];if(ast.k==='tuple'||ast.k==='rel')throw MErr('数値（式）を入力してください');
+  if(fv.length)throw MErr('文字「'+fv.join(', ')+'」は数値として計算できません');const f=makeFn(ast,[],P||{});return f()}
+function evalNum(src){try{const s=String(src).trim();if(!s)return NaN;if(/^[-−]?\s*(∞|inf)$/.test(s))return /[-−]/.test(s)?-Infinity:Infinity;if(/^\+?\s*(∞|inf)$/.test(s))return Infinity;return evalStr(s)}catch(e){return NaN}}
+
+return{parse,tokenize,compile,makeFn,F,deriv,integSym,integrate,limit,freeVars,has,subst,txt,html,fmt,fmtH,guess,ratApprox,sqrtSimp,gcd,evalStr,evalNum,polyOf,S,MErr};
+})();
+
+/* ===== StudyTime 数学シミュレーター : UI (1) 状態・解析・2Dグラフ ===== */
+const MS_COLORS=['#e5484d','#2f7ae5','#22a06b','#9b5de5','#e8890c','#0fa3b1','#d6409f','#64748b'];
+const MS_VNAMES=['a','b','c','d','p','q','u','v','w','m','n'];
+const MS_DEF={mode:'graph',dim:2,vdim:2,kbTab:'basic',
+  exprs:[{id:'g1',src:'y=x^2-2x-1',color:MS_COLORS[0],on:true},{id:'g2',src:'y=a sin x',color:MS_COLORS[1],on:true}],
+  exprs3:[{id:'h1',src:'z=sin x cos y',color:MS_COLORS[1],on:true},{id:'h2',src:'(2cos t, 2sin t, t/3)',color:MS_COLORS[0],on:true}],
+  params:{a:{v:2,min:-5,max:5,step:0.1},k:{v:1,min:-3,max:3,step:0.1}},
+  v2:{cx:0,cy:0,s:36},v3:{yaw:-0.62,pitch:0.42,zoom:1,R:5},
+  vecs2:[{id:'v1',name:'a',src:'(3, 1)',start:'',color:MS_COLORS[0],on:true},{id:'v2',name:'b',src:'(1, 2)',start:'',color:MS_COLORS[1],on:true}],
+  vecs3:[{id:'w1',name:'a',src:'(2, 1, 0)',start:'',color:MS_COLORS[0],on:true},{id:'w2',name:'b',src:'(0, 1, 2)',start:'',color:MS_COLORS[1],on:true}],
+  vv2:{cx:1.5,cy:1,s:44},vv3:{yaw:-0.62,pitch:0.42,zoom:1.15,R:4},vsel:['v1','v2'],vsel3:['w1','w2'],vfocus:'angle',
+  calc:{tab:'eval',ev:'5C2+√2×√8',lf:'sin(x)/x',la:'0',ldir:'both',df:'x^3-3x',dx:'2',inf:'x^2-2x',ia:'0',ib:'3',sf:'1/k^2',sa:'1',sb:'∞',cn:'5',cr:'2',hist:[]}};
+let MS=null,msPV={},msCache={},msDirty=false,msAnim=null,msRO=null,msActive=null,msTrace=null,msSaveT=null,msLastPlots=[],msLastSpecial=[],msVDrag=null;
+function msLoad(){
+  if(MS)return MS;
+  let s=null;try{s=JSON.parse(localStorage.getItem('studytime.msim.v1')||'null')}catch(e){}
+  MS=JSON.parse(JSON.stringify(MS_DEF));
+  if(s&&typeof s==='object'){for(const k in MS){if(s[k]!==undefined){if(k==='calc')Object.assign(MS.calc,s.calc);else MS[k]=s[k]}}}
+  for(const k in MS.params)msPV[k]=MS.params[k].v;
+  return MS;
+}
+function msStore(){clearTimeout(msSaveT);msSaveT=setTimeout(()=>{try{localStorage.setItem('studytime.msim.v1',JSON.stringify(MS))}catch(e){}},400)}
+function msEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c])}
+function msUid(p){return p+Math.random().toString(36).slice(2,8)}
+function msCol(){const cs=getComputedStyle(document.documentElement),g=n=>cs.getPropertyValue(n).trim();
+  return{bg:g('--bg-elev')||'#141821',bg2:g('--bg-elev-2')||'#1c2130',text:g('--text')||'#eee',dim:g('--text-dim')||'#aaa',mute:g('--text-mute')||'#777',line:g('--line')||'#333',strong:g('--line-strong')||'#555',accent:g('--accent')||'#7cc4ff',light:document.documentElement.getAttribute('data-theme')==='light'}}
+function msIsSubject(s){return !!s&&/数学|算数/.test(s.name)}
+function msF(v,d){if(!isFinite(v))return v>0?'∞':v<0?'−∞':'—';const r=+(+v).toFixed(d==null?3:d);return(Math.abs(r)<1e-12?'0':String(r)).replace('-','−')}
+function msTick(v){if(Math.abs(v)<1e-12)return '0';return String(+v.toPrecision(8)).replace('-','−')}
+function msNum(v){if(!isFinite(v))return msF(v);if(Math.abs(v-Math.round(v))<1e-9)return msF(Math.round(v),0);const g=MSE.guess(v,1e-9);return g||msF(v,4)}
+function msNumTxt(v){const h=msNum(v);const m=h.match(/^(−?)<span class="mx-f"><span class="mx-fn">(.*?)<\/span><span class="mx-fd">(.*?)<\/span><\/span>$/);
+  const strip=s=>s.replace(/<sup>(.*?)<\/sup>/g,'^$1').replace(/<[^>]+>/g,'');return m?m[1]+strip(m[2])+'/'+strip(m[3]):strip(h)}
+function msPar(x){const s=msNum(x);return x<0?'('+s+')':s}
+function msSqrtH(n2){if(Math.abs(n2-Math.round(n2))<1e-9){const n=Math.round(n2);if(n===0)return '0';const r=MSE.sqrtSimp(n);if(r[1]===1)return String(r[0]);return(r[0]>1?r[0]:'')+'<span class="mx-rt">√<span class="mx-rad">'+r[1]+'</span></span>'}return msNum(Math.sqrt(n2))}
+
+/* ---------- 式の解析 ---------- */
+function msPrep(src){let s=String(src||'').trim();s=s.replace(/^\s*[fgh]\s*\(\s*x\s*,\s*y\s*\)\s*=/,'z=').replace(/^\s*[fgh]\s*\(\s*x\s*\)\s*=/,'y=');return s}
+const MS_KIND={explicit:'関数',xofy:'関数 x=g(y)',implicit:'陰関数',polar:'極方程式',param:'媒介変数',point:'点',ineq:'不等式',paramdef:'定数',value:'値',surface:'曲面',curve3:'空間曲線',point3:'空間の点',plane:'xy平面上の曲線'};
+function msAnalyze(src,dim){
+  const s=msPrep(src);if(!s)return{kind:'empty'};
+  let ast;try{ast=MSE.parse(s)}catch(e){return{kind:'err',err:e.message}}
+  const fv=[...MSE.freeVars(ast)],H=MSE.has;
+  const pars=ex=>fv.filter(v=>ex.indexOf(v)<0);
+  const mk=(kind,o)=>Object.assign({kind,ast,params:[]},o);
+  try{
+  if(dim===3){
+    if(ast.k==='tuple'){
+      if(ast.items.length>3)return{kind:'err',err:'成分は3つまでです'};
+      const it=ast.items.slice();while(it.length<3)it.push({k:'n',v:0});
+      if(fv.indexOf('t')>=0)return mk('curve3',{fs:it.map(a=>MSE.makeFn(a,['t'],msPV)),params:pars(['t'])});
+      if(fv.some(v=>v==='x'||v==='y'||v==='z'))return{kind:'err',err:'点の座標に x, y, z は使えません'};
+      return mk('point3',{fs:it.map(a=>MSE.makeFn(a,[],msPV)),params:fv});
+    }
+    if(ast.k==='rel'){
+      if(ast.o!=='=')return{kind:'err',err:'3Dでは等式（z = …）で入力してください'};
+      let a=ast.a,b=ast.b;
+      if(b.k==='v'&&b.n==='z'&&!H(a,'z')){const t=a;a=b;b=t}
+      if(a.k==='v'&&a.n==='z'&&!H(b,'z'))return mk('surface',{f:MSE.makeFn(b,['x','y'],msPV),params:pars(['x','y','z'])});
+      if(a.k==='v'&&a.n==='y'&&!H(b,'y')&&!H(b,'z'))return mk('plane',{f:MSE.makeFn(b,['x'],msPV),params:pars(['x','y'])});
+      return{kind:'err',err:'3Dでは z = f(x, y) の形で入力してください'};
+    }
+    if(H(ast,'z'))return{kind:'err',err:'z = f(x, y) の形で入力してください'};
+    if(H(ast,'x')||H(ast,'y'))return mk('surface',{f:MSE.makeFn(ast,['x','y'],msPV),params:pars(['x','y'])});
+    return mk('value',{f:MSE.makeFn(ast,[],msPV),params:fv});
+  }
+  if(ast.k==='tuple'){
+    if(ast.items.length===3)return{kind:'err',err:'3成分は「3D」に切り替えると表示できます'};
+    if(ast.items.length!==2)return{kind:'err',err:'( , ) は2成分で入力してください'};
+    if(fv.indexOf('t')>=0)return mk('param',{fs:ast.items.map(a=>MSE.makeFn(a,['t'],msPV)),params:pars(['t'])});
+    if(fv.some(v=>v==='x'||v==='y'))return{kind:'err',err:'点の座標に x, y は使えません'};
+    return mk('point',{fs:ast.items.map(a=>MSE.makeFn(a,[],msPV)),params:fv});
+  }
+  if(ast.k==='rel'){
+    let a=ast.a,b=ast.b,o=ast.o;const flip={'<':'>','>':'<','<=':'>=','>=':'<=','=':'='};
+    if(o==='='&&a.k==='v'&&!/^[xyrtzθe]$/.test(a.n)&&!MSE.freeVars(b).size)return mk('paramdef',{name:a.n,val:MSE.makeFn(b,[],{})()});
+    if(b.k==='v'&&b.n==='y'&&!H(a,'y')){const t=a;a=b;b=t;o=flip[o]}
+    if(a.k==='v'&&a.n==='y'&&!H(b,'y'))return mk(o==='='?'explicit':'ineq',{f:MSE.makeFn(b,['x'],msPV),op:o,params:pars(['x'])});
+    if(b.k==='v'&&b.n==='x'&&!H(a,'x')&&o==='='){const t=a;a=b;b=t}
+    if(a.k==='v'&&a.n==='x'&&!H(b,'x')&&o==='=')return mk('xofy',{f:MSE.makeFn(b,['y'],msPV),params:pars(['y'])});
+    if(a.k==='v'&&a.n==='r'&&!H(b,'r')&&o==='=')return mk('polar',{f:MSE.makeFn(b,['θ'],msPV),params:pars(['θ'])});
+    const Fd={k:'op',o:'-',a,b};
+    return mk(o==='='?'implicit':'ineq',{F:MSE.makeFn(Fd,['x','y'],msPV),op:o,params:pars(['x','y'])});
+  }
+  if(H(ast,'y'))return{kind:'err',err:'y を含むときは「=」を使って式にしてください'};
+  if(H(ast,'x'))return mk('explicit',{f:MSE.makeFn(ast,['x'],msPV),params:pars(['x'])});
+  return mk('value',{f:MSE.makeFn(ast,[],msPV),params:fv});
+  }catch(e){return{kind:'err',err:e.msim?e.message:'式を解釈できません'}}
+}
+function msGList(){return MS.dim===3?MS.exprs3:MS.exprs}
+function msGetA(it,dim){const k=it.id+'|'+dim;let c=msCache[k];if(!c||c.src!==it.src){c={src:it.src,a:msAnalyze(it.src,dim)};msCache[k]=c;msSyncParams()}return c.a}
+function msEnsureParam(n){if(!MS.params[n]){MS.params[n]={v:1,min:-5,max:5,step:0.1}}if(!(n in msPV))msPV[n]=MS.params[n].v}
+function msUsedParams(){
+  const out=[],seen=new Set(),add=l=>(l||[]).forEach(n=>{if(!seen.has(n)&&n!=='e'){seen.add(n);out.push(n)}});
+  if(MS.mode==='graph'){const defd=new Set();msGList().forEach(it=>{const a=msGetA(it,MS.dim);if(a.kind==='paramdef')defd.add(a.name)});msGList().forEach(it=>{const a=msGetA(it,MS.dim);if(a.kind!=='paramdef')add((a.params||[]).filter(n=>!defd.has(n)))})}
+  else if(MS.mode==='vec')add(msVecResolve().params);
+  return out;
+}
+function msSyncParams(){if(!MS)return;msGList().forEach(it=>{const c=msCache[it.id+'|'+MS.dim];if(c&&c.a.kind==='paramdef'&&isFinite(c.a.val)){msEnsureParam(c.a.name);const p=MS.params[c.a.name];p.v=c.a.val;msPV[c.a.name]=c.a.val;if(c.a.val>p.max)p.max=Math.ceil(c.a.val);if(c.a.val<p.min)p.min=Math.floor(c.a.val)}})}
+
+/* ---------- キャンバス共通 ---------- */
+function msFit(cv){const r=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2.5),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height));
+  if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}const c=cv.getContext('2d');c.setTransform(d,0,0,d,0,0);return{c,w,h}}
+function msNice(ppu){const t=82/ppu,p=Math.pow(10,Math.floor(Math.log10(t))),m=t/p;return(m<1.5?1:m<3.5?2:m<7.5?5:10)*p}
+function msV2(v,w,h){return{X:x=>w/2+(x-v.cx)*v.s,Y:y=>h/2-(y-v.cy)*v.s,x:px=>v.cx+(px-w/2)/v.s,y:py=>v.cy-(py-h/2)/v.s,x0:v.cx-w/2/v.s,x1:v.cx+w/2/v.s,y0:v.cy-h/2/v.s,y1:v.cy+h/2/v.s}}
+function msGrid(c,w,h,v,C){
+  const T=msV2(v,w,h),st=msNice(v.s),lead=Math.round(st/Math.pow(10,Math.floor(Math.log10(st)+1e-9))),mi=st/(lead===2?4:5);
+  c.fillStyle=C.bg;c.fillRect(0,0,w,h);c.lineWidth=1;
+  const lines=(step,col)=>{c.strokeStyle=col;c.beginPath();for(let x=Math.ceil(T.x0/step)*step;x<=T.x1;x+=step){const px=Math.round(T.X(x))+.5;c.moveTo(px,0);c.lineTo(px,h)}
+    for(let y=Math.ceil(T.y0/step)*step;y<=T.y1;y+=step){const py=Math.round(T.Y(y))+.5;c.moveTo(0,py);c.lineTo(w,py)}c.stroke()};
+  c.globalAlpha=.4;lines(mi,C.line);c.globalAlpha=1;lines(st,C.line);
+  const ax=Math.round(T.X(0))+.5,ay=Math.round(T.Y(0))+.5;
+  c.strokeStyle=C.dim;c.lineWidth=1.4;c.beginPath();c.moveTo(0,ay);c.lineTo(w,ay);c.moveTo(ax,0);c.lineTo(ax,h);c.stroke();
+  c.fillStyle=C.dim;c.beginPath();c.moveTo(w-1,ay);c.lineTo(w-9,ay-4);c.lineTo(w-9,ay+4);c.fill();c.beginPath();c.moveTo(ax,1);c.lineTo(ax-4,9);c.lineTo(ax+4,9);c.fill();
+  c.font='600 11px system-ui,-apple-system,sans-serif';c.fillStyle=C.mute;
+  const ly=Math.min(Math.max(ay+4,4),h-16),lx=Math.min(Math.max(ax-5,30),w-4);
+  c.textAlign='center';c.textBaseline='top';
+  for(let x=Math.ceil(T.x0/st)*st;x<=T.x1;x+=st){if(Math.abs(x)<st/2)continue;const px=T.X(x);if(px<12||px>w-14)continue;c.fillText(msTick(x),px,ly)}
+  c.textAlign='right';c.textBaseline='middle';
+  for(let y=Math.ceil(T.y0/st)*st;y<=T.y1;y+=st){if(Math.abs(y)<st/2)continue;const py=T.Y(y);if(py<10||py>h-10)continue;c.fillText(msTick(y),lx,py)}
+  if(ax>8&&ay>8&&ax<w-8&&ay<h-8){c.textAlign='right';c.textBaseline='top';c.fillText('O',ax-4,ay+3)}
+  c.font='italic 600 14px "Times New Roman",serif';c.fillStyle=C.dim;c.textAlign='right';c.textBaseline='bottom';c.fillText('x',w-6,Math.min(Math.max(ay-4,16),h-2));
+  c.textAlign='left';c.textBaseline='top';c.fillText('y',Math.min(Math.max(ax+7,2),w-12),4);
+  return T;
+}
+function msGest(cv,h){
+  const pts=new Map();let start=null,moved=false,claimed=false,lastD=0,lastM=null,multi=false;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=pos(e);pts.set(e.pointerId,p);
+    if(pts.size===1){start=p;moved=false;multi=false;claimed=h.down?!!h.down(p[0],p[1]):false}
+    else if(pts.size===2){multi=true;if(claimed&&h.up)h.up();claimed=false;const a=[...pts.values()];lastD=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);lastM=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2]}});
+  cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pos(e),prev=pts.get(e.pointerId);pts.set(e.pointerId,p);
+    if(pts.size>=2){const a=[...pts.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]),m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2];
+      if(lastD>0&&h.zoom)h.zoom(d/lastD,m[0],m[1]);if(h.pan&&lastM)h.pan(m[0]-lastM[0],m[1]-lastM[1]);lastD=d;lastM=m;return}
+    if(!moved&&Math.hypot(p[0]-start[0],p[1]-start[1])>5)moved=true;
+    if(moved&&!multi){if(claimed)h.move(p[0],p[1]);else if(h.pan)h.pan(p[0]-prev[0],p[1]-prev[1])}});
+  const end=e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId);pts.delete(e.pointerId);
+    if(pts.size===0){if(claimed&&h.up)h.up();else if(!moved&&!multi&&h.tap)h.tap(p[0],p[1]);claimed=false}};
+  cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+  cv.addEventListener('wheel',e=>{e.preventDefault();const p=pos(e);if(h.zoom)h.zoom(Math.exp(-e.deltaY*0.0016),p[0],p[1])},{passive:false});
+}
+function msZoom2(v,f,px,py,w,h){const T=msV2(v,w,h),wx=T.x(px),wy=T.y(py);v.s=Math.min(4000,Math.max(2,v.s*f));v.cx=wx-(px-w/2)/v.s;v.cy=wy+(py-h/2)/v.s}
+function msRR(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function msLabel(c,txt,x,y,C,col,W){
+  c.font='600 12px system-ui,-apple-system,sans-serif';const tw=c.measureText(txt).width+14;let bx=x+12,by=y-34;
+  if(bx+tw>W-4)bx=x-tw-12;if(bx<4)bx=4;if(by<4)by=y+12;
+  c.fillStyle=C.bg2;c.strokeStyle=col||C.strong;c.lineWidth=1.4;msRR(c,bx,by,tw,24,8);c.fill();c.stroke();
+  c.fillStyle=C.text;c.textAlign='left';c.textBaseline='middle';c.fillText(txt,bx+7,by+12.5);
+}
+function msArrowHead(c,a,b,col,sz){const ang=Math.atan2(b[1]-a[1],b[0]-a[0]);c.fillStyle=col;c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(b[0]-sz*Math.cos(ang-0.38),b[1]-sz*Math.sin(ang-0.38));c.lineTo(b[0]-sz*Math.cos(ang+0.38),b[1]-sz*Math.sin(ang+0.38));c.closePath();c.fill()}
+
+/* ---------- 2D グラフ ---------- */
+function msPlotExplicit(T,w,h,f){
+  const segs=[];let cur=[];const N=Math.ceil(w*1.5),dx=(T.x1-T.x0)/N;let y0=null;
+  for(let i=0;i<=N;i++){const x=T.x0+i*dx,y=f(x);
+    if(!isFinite(y)){if(cur.length)segs.push(cur);cur=[];y0=null;continue}
+    if(y0!==null){const pa=T.Y(y0),pb=T.Y(y);if(Math.abs(pb-pa)>h*0.6){const ym=f(x-dx/2);if(!isFinite(ym)||(ym-y0)*(y-ym)<0||(Math.abs(T.Y(ym)-pa)>h*0.3&&Math.abs(T.Y(ym)-pb)>h*0.3)){if(cur.length)segs.push(cur);cur=[]}}}
+    cur.push([T.X(x),Math.max(-h*4,Math.min(h*5,T.Y(y)))]);y0=y}
+  if(cur.length)segs.push(cur);return segs;
+}
+function msStroke(c,segs,col,wd,dash){c.strokeStyle=col;c.lineWidth=wd||2.6;c.lineJoin='round';c.lineCap='round';c.setLineDash(dash||[]);
+  segs.forEach(s=>{if(s.length<2)return;c.beginPath();c.moveTo(s[0][0],s[0][1]);for(let i=1;i<s.length;i++)c.lineTo(s[i][0],s[i][1]);c.stroke()});c.setLineDash([])}
+function msPlotParam(T,w,h,fx,fy,t0,t1,N){const segs=[];let cur=[],prev=null;for(let i=0;i<=N;i++){const t=t0+(t1-t0)*i/N,x=fx(t),y=fy(t);
+  if(!isFinite(x)||!isFinite(y)){if(cur.length)segs.push(cur);cur=[];prev=null;continue}const p=[T.X(x),T.Y(y)];
+  if(prev&&Math.hypot(p[0]-prev[0],p[1]-prev[1])>Math.max(w,h)*0.5){if(cur.length)segs.push(cur);cur=[]}cur.push(p);prev=p}if(cur.length)segs.push(cur);return segs}
+function msMarch(T,w,h,F,cell){
+  const nx=Math.ceil(w/cell),ny=Math.ceil(h/cell),V=new Float64Array((nx+1)*(ny+1));
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)V[j*(nx+1)+i]=F(T.x(i*cell),T.y(j*cell));
+  const out=[];
+  for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+    const a=V[j*(nx+1)+i],b=V[j*(nx+1)+i+1],cc=V[(j+1)*(nx+1)+i+1],d=V[(j+1)*(nx+1)+i];
+    if(!isFinite(a)||!isFinite(b)||!isFinite(cc)||!isFinite(d))continue;
+    const x0=i*cell,y0=j*cell,pts=[];
+    const ed=(va,vb,xa,ya,xb,yb)=>{if((va>0)!==(vb>0)){const t=va/(va-vb);pts.push([xa+(xb-xa)*t,ya+(yb-ya)*t])}};
+    ed(a,b,x0,y0,x0+cell,y0);ed(b,cc,x0+cell,y0,x0+cell,y0+cell);ed(cc,d,x0+cell,y0+cell,x0,y0+cell);ed(d,a,x0,y0+cell,x0,y0);
+    if(pts.length>=2){const mx=Math.max(Math.abs(a),Math.abs(b),Math.abs(cc),Math.abs(d)),mid=Math.abs(F(T.x(x0+cell/2),T.y(y0+cell/2)));if(mx>0&&mid>mx*2)continue;
+      out.push([pts[0],pts[1]]);if(pts.length===4)out.push([pts[2],pts[3]])}
+  }
+  return out;
+}
+function msSpecial(list,T){
+  const sp=[],N=500,xs=[];for(let i=0;i<=N;i++)xs.push(T.x0+(T.x1-T.x0)*i/N);
+  const bis=(g,a,b)=>{let ga=g(a);for(let k=0;k<60;k++){const m=(a+b)/2,gm=g(m);if(!isFinite(gm))return NaN;if((gm>0)===(ga>0)){a=m;ga=gm}else b=m}return(a+b)/2};
+  const H=T.y1-T.y0;
+  list.forEach(L=>{const f=L.f,ys=xs.map(f);
+    for(let i=0;i<N;i++){const a=ys[i],b=ys[i+1];
+      if(isFinite(a)&&isFinite(b)){
+        if(a===0)sp.push({x:xs[i],y:0,t:'x切片'});
+        else if((a>0)!==(b>0)&&b!==0&&Math.abs(a-b)<H){const r=bis(f,xs[i],xs[i+1]);const v=f(r);if(isFinite(r)&&Math.abs(v)<1e-6*Math.max(1,Math.abs(a),Math.abs(b)))sp.push({x:r,y:0,t:'x切片'})}}
+      if(i>0&&isFinite(ys[i-1])&&isFinite(a)&&isFinite(b)){const d1=a-ys[i-1],d2=b-a;if(d1*d2<0&&Math.abs(d1)+Math.abs(d2)<H*0.2){const hh=(T.x1-T.x0)/N*1e-3;const g=x=>(f(x+hh)-f(x-hh));const r=bis(g,xs[i-1],xs[i+1]);if(isFinite(r)){const v=f(r);if(isFinite(v))sp.push({x:r,y:v,t:d1>0?'極大':'極小'})}}}}
+    if(T.x0<0&&T.x1>0){const v=f(0);if(isFinite(v))sp.push({x:0,y:v,t:'y切片'})}
+  });
+  for(let p=0;p<list.length;p++)for(let q=p+1;q<list.length;q++){const f=list[p].f,g=list[q].f,dif=x=>f(x)-g(x);let prev=dif(xs[0]);
+    for(let i=1;i<=N;i++){const cur=dif(xs[i]);if(isFinite(prev)&&isFinite(cur)&&(prev>0)!==(cur>0)&&Math.abs(prev-cur)<H){const r=bis(dif,xs[i-1],xs[i]);const v=f(r);if(isFinite(v)&&Math.abs(dif(r))<1e-6*Math.max(1,Math.abs(v)))sp.push({x:r,y:v,t:'交点'})}prev=cur}}
+  const out=[];sp.forEach(s=>{if(Math.abs(s.x)<1e-9)s.x=0;if(Math.abs(s.y)<1e-9)s.y=0;if(!out.some(o=>Math.abs(o.x-s.x)<1e-6*Math.max(1,Math.abs(s.x))&&Math.abs(o.y-s.y)<1e-6*Math.max(1,Math.abs(s.y))))out.push(s)});
+  return out.slice(0,80);
+}
+function msDrawGraph2(){
+  const cv=document.getElementById('ms-cv');if(!cv)return;const{c,w,h}=msFit(cv),C=msCol(),T=msGrid(c,w,h,MS.v2,C);
+  const expl=[];msLastPlots=[];
+  MS.exprs.forEach(it=>{if(!it.on)return;const a=msGetA(it,2),col=it.color;
+    try{
+    if(a.kind==='explicit'){msStroke(c,msPlotExplicit(T,w,h,a.f),col);expl.push({f:a.f});msLastPlots.push({id:it.id,kind:'explicit',f:a.f,color:col})}
+    else if(a.kind==='ineq'&&a.f){const segs=msPlotExplicit(T,w,h,a.f),up=a.op[0]==='>';c.fillStyle=col;c.globalAlpha=.16;
+      segs.forEach(s=>{c.beginPath();c.moveTo(s[0][0],up?0:h);s.forEach(p=>c.lineTo(p[0],p[1]));c.lineTo(s[s.length-1][0],up?0:h);c.closePath();c.fill()});c.globalAlpha=1;msStroke(c,segs,col,2.2,a.op.length===1?[7,6]:[])}
+    else if(a.kind==='ineq'){const cell=4,F=a.F,ok=a.op[0]==='>'?(z=>z>0):(z=>z<0);c.fillStyle=col;c.globalAlpha=.16;
+      for(let py=0;py<h;py+=cell)for(let px=0;px<w;px+=cell){if(ok(F(T.x(px+cell/2),T.y(py+cell/2))))c.fillRect(px,py,cell,cell)}c.globalAlpha=1;
+      const sg=msMarch(T,w,h,F,5);c.strokeStyle=col;c.lineWidth=2;c.setLineDash(a.op.length===1?[7,6]:[]);c.beginPath();sg.forEach(s=>{c.moveTo(s[0][0],s[0][1]);c.lineTo(s[1][0],s[1][1])});c.stroke();c.setLineDash([])}
+    else if(a.kind==='xofy')msStroke(c,msPlotParam(T,w,h,y=>a.f(y),y=>y,T.y0,T.y1,Math.ceil(h*1.5)),col);
+    else if(a.kind==='implicit'){const sg=msMarch(T,w,h,a.F,4);c.strokeStyle=col;c.lineWidth=2.6;c.lineCap='round';c.beginPath();sg.forEach(s=>{c.moveTo(s[0][0],s[0][1]);c.lineTo(s[1][0],s[1][1])});c.stroke()}
+    else if(a.kind==='polar'){msStroke(c,msPlotParam(T,w,h,t=>a.f(t)*Math.cos(t),t=>a.f(t)*Math.sin(t),0,2*Math.PI,1600),col);msLastPlots.push({id:it.id,kind:'polar',f:a.f,color:col})}
+    else if(a.kind==='param'){msStroke(c,msPlotParam(T,w,h,a.fs[0],a.fs[1],-10,10,2400),col);msLastPlots.push({id:it.id,kind:'param',fs:a.fs,color:col})}
+    else if(a.kind==='point'){const x=a.fs[0](),y=a.fs[1]();if(isFinite(x)&&isFinite(y)){const px=T.X(x),py=T.Y(y);c.fillStyle=col;c.beginPath();c.arc(px,py,5.5,0,7);c.fill();c.strokeStyle=C.bg;c.lineWidth=2;c.stroke();
+      c.font='600 12px system-ui,sans-serif';c.fillStyle=C.text;c.textAlign='left';c.textBaseline='bottom';c.fillText('('+msF(x,2)+', '+msF(y,2)+')',px+8,py-6)}}
+    }catch(e){}
+  });
+  msLastSpecial=expl.length&&expl.length<=6?msSpecial(expl,T):[];
+  msLastSpecial.forEach(s=>{const px=T.X(s.x),py=T.Y(s.y);if(px<-5||px>w+5||py<-5||py>h+5)return;c.fillStyle=C.bg;c.strokeStyle=C.dim;c.lineWidth=1.8;c.beginPath();c.arc(px,py,4,0,7);c.fill();c.stroke()});
+  if(msTrace){const tr=msTrace,pl=msLastPlots.find(p=>p.id===tr.id);let X,Y,lab=null;
+    if(tr.sp){X=tr.sp.x;Y=tr.sp.y;lab=tr.sp.t+'  ('+msNumTxt(X)+', '+msNumTxt(Y)+')'}
+    else if(pl&&pl.kind==='explicit'){X=tr.x;Y=pl.f(X);if(isFinite(Y)){const hh=Math.max(1e-6,Math.abs(X)*1e-6),m=(pl.f(X+hh)-pl.f(X-hh))/(2*hh);
+      if(isFinite(m)){c.strokeStyle=pl.color;c.globalAlpha=.7;c.lineWidth=1.4;c.setLineDash([6,5]);c.beginPath();c.moveTo(0,T.Y(Y+m*(T.x0-X)));c.lineTo(w,T.Y(Y+m*(T.x1-X)));c.stroke();c.setLineDash([]);c.globalAlpha=1}
+      lab='('+msF(X,3)+', '+msF(Y,3)+')  傾き '+msF(m,3)}}
+    else if(pl&&pl.kind==='param'){X=pl.fs[0](tr.t);Y=pl.fs[1](tr.t);lab='t='+msF(tr.t,2)+'  ('+msF(X,3)+', '+msF(Y,3)+')'}
+    else if(pl&&pl.kind==='polar'){const r=pl.f(tr.t);X=r*Math.cos(tr.t);Y=r*Math.sin(tr.t);lab='θ='+msF(tr.t,2)+'  r='+msF(r,3)}
+    if(lab&&isFinite(X)&&isFinite(Y)){const px=T.X(X),py=T.Y(Y);c.strokeStyle=C.mute;c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(px,T.Y(0));c.lineTo(px,py);c.lineTo(T.X(0),py);c.stroke();c.setLineDash([]);
+      c.fillStyle=tr.sp?C.text:(pl?pl.color:C.text);c.beginPath();c.arc(px,py,6.5,0,7);c.fill();c.strokeStyle=C.bg;c.lineWidth=2.4;c.stroke();msLabel(c,lab,px,py,C,pl?pl.color:C.strong,w)}
+  }
+  const ci=document.getElementById('ms-coord');if(ci)ci.textContent='タップで座標・傾き ／ 灰色の点＝切片・極値・交点';
+}
+function msCvT(){const cv=document.getElementById('ms-cv'),r=cv.getBoundingClientRect();return msV2(MS.v2,r.width,r.height)}
+function msPlotPt(pl,t){if(pl.kind==='param')return[pl.fs[0](t),pl.fs[1](t)];const r=pl.f(t);return[r*Math.cos(t),r*Math.sin(t)]}
+function msGraphTap(px,py){
+  const T=msCvT();let best=null,bd=22;
+  msLastSpecial.forEach(s=>{const d=Math.hypot(T.X(s.x)-px,T.Y(s.y)-py);if(d<bd){bd=d;best={sp:s}}});
+  if(!best){bd=28;msLastPlots.forEach(p=>{
+    if(p.kind==='explicit'){const x=T.x(px),y=p.f(x);if(isFinite(y)){const d=Math.abs(T.Y(y)-py);if(d<bd){bd=d;best={id:p.id,x}}}}
+    else{const t0=p.kind==='param'?-10:0,t1=p.kind==='param'?10:2*Math.PI;for(let i=0;i<=1200;i++){const t=t0+(t1-t0)*i/1200,q=msPlotPt(p,t);if(!isFinite(q[0])||!isFinite(q[1]))continue;const d=Math.hypot(T.X(q[0])-px,T.Y(q[1])-py);if(d<bd){bd=d;best={id:p.id,t}}}}})}
+  msTrace=best;msReq();
+}
+function msGraphDown(px,py){
+  if(!msTrace||msTrace.sp)return false;const T=msCvT(),pl=msLastPlots.find(p=>p.id===msTrace.id);if(!pl)return false;
+  const q=pl.kind==='explicit'?[msTrace.x,pl.f(msTrace.x)]:msPlotPt(pl,msTrace.t);return Math.hypot(T.X(q[0])-px,T.Y(q[1])-py)<32;
+}
+function msGraphMove(px,py){
+  const T=msCvT(),pl=msLastPlots.find(p=>p.id===msTrace.id);if(!pl)return;
+  if(pl.kind==='explicit')msTrace.x=T.x(px);
+  else{let bt=msTrace.t,bd=1e9;for(let i=-60;i<=60;i++){const t=msTrace.t+i*0.01,q=msPlotPt(pl,t);if(!isFinite(q[0]))continue;const d=Math.hypot(T.X(q[0])-px,T.Y(q[1])-py);if(d<bd){bd=d;bt=t}}msTrace.t=bt}
+  msReq();
+}
+
+/* ===== StudyTime 数学シミュレーター : UI (2) 3D・ベクトル ===== */
+function msP3(v3,w,h){const cy=Math.cos(v3.yaw),sy=Math.sin(v3.yaw),cp=Math.cos(v3.pitch),sp=Math.sin(v3.pitch),R=v3.R,D=R*5,S=Math.min(w,h)*0.36/R*v3.zoom;
+  return(x,y,z)=>{const x1=x*cy-y*sy,y1=x*sy+y*cy,U=y1*sp+z*cp,dep=y1*cp-z*sp,k=D/(D+dep);return[w/2+x1*k*S,h/2-U*k*S,dep]}}
+function msFloor3(c,P,R,C,w,h){
+  c.fillStyle=C.bg;c.fillRect(0,0,w,h);
+  c.lineWidth=1;c.strokeStyle=C.line;c.beginPath();
+  for(let i=-R;i<=R;i++){let a=P(i,-R,0),b=P(i,R,0);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);a=P(-R,i,0);b=P(R,i,0);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke();
+}
+function msAxes3(c,P,R,C){
+  const ax=[[[1,0,0],'#e5484d','x'],[[0,1,0],'#22a06b','y'],[[0,0,1],'#2f7ae5','z']];
+  ax.forEach(([e,col,nm])=>{const L=R*1.25,n=P(-e[0]*R,-e[1]*R,-e[2]*R),p=P(e[0]*L,e[1]*L,e[2]*L);c.strokeStyle=col;c.lineWidth=1.8;c.beginPath();c.moveTo(n[0],n[1]);c.lineTo(p[0],p[1]);c.stroke();
+    msArrowHead(c,n,p,col,9);c.font='italic 700 15px "Times New Roman",serif';c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';const q=P(e[0]*L*1.1,e[1]*L*1.1,e[2]*L*1.1);c.fillText(nm,q[0],q[1]);
+    c.font='600 10px system-ui,sans-serif';c.fillStyle=C.mute;const stp=R>6?2:1;for(let i=-R;i<=R;i+=stp){if(!i)continue;const t=P(e[0]*i,e[1]*i,e[2]*i);c.fillRect(t[0]-1.5,t[1]-1.5,3,3);c.fillText(String(i).replace('-','−'),t[0]+(e[2]?11:0),t[1]+(e[2]?0:11))}});
+  const o=P(0,0,0);c.font='600 10px system-ui,sans-serif';c.fillStyle=C.mute;c.fillText('O',o[0]-8,o[1]+9);
+}
+function msHex(hx){const m=hx.replace('#','');return[parseInt(m.slice(0,2),16),parseInt(m.slice(2,4),16),parseInt(m.slice(4,6),16)]}
+function msDrawGraph3(){
+  const cv=document.getElementById('ms-cv');if(!cv)return;const{c,w,h}=msFit(cv),C=msCol(),v3=MS.v3,R=v3.R,P=msP3(v3,w,h);
+  msFloor3(c,P,R,C,w,h);
+  const quads=[],lines=[],pts=[];const Lt=[0.35,-0.45,0.82],ln=Math.hypot(...Lt);Lt.forEach((x,i)=>Lt[i]=x/ln);
+  MS.exprs3.forEach(it=>{if(!it.on)return;const a=msGetA(it,3);
+    try{
+    if(a.kind==='surface'){const N=36,g=[],zl=R*2.4;let zmin=1e9,zmax=-1e9;
+      for(let j=0;j<=N;j++){g.push([]);for(let i=0;i<=N;i++){const x=-R+2*R*i/N,y=-R+2*R*j/N;let z=a.f(x,y);if(!isFinite(z)||Math.abs(z)>zl)z=NaN;g[j].push(z);if(isFinite(z)){zmin=Math.min(zmin,z);zmax=Math.max(zmax,z)}}}
+      const rgb=msHex(it.color);
+      for(let j=0;j<N;j++)for(let i=0;i<N;i++){const z=[g[j][i],g[j][i+1],g[j+1][i+1],g[j+1][i]];if(z.some(q=>!isFinite(q)))continue;
+        const x0=-R+2*R*i/N,x1=-R+2*R*(i+1)/N,y0=-R+2*R*j/N,y1=-R+2*R*(j+1)/N;
+        const W=[[x0,y0,z[0]],[x1,y0,z[1]],[x1,y1,z[2]],[x0,y1,z[3]]],Pp=W.map(q=>P(q[0],q[1],q[2]));
+        const u=[W[2][0]-W[0][0],W[2][1]-W[0][1],W[2][2]-W[0][2]],vv=[W[3][0]-W[1][0],W[3][1]-W[1][1],W[3][2]-W[1][2]];
+        const nn=[u[1]*vv[2]-u[2]*vv[1],u[2]*vv[0]-u[0]*vv[2],u[0]*vv[1]-u[1]*vv[0]],nl=Math.hypot(...nn)||1;
+        const sh=0.45+0.55*Math.abs((nn[0]*Lt[0]+nn[1]*Lt[1]+nn[2]*Lt[2])/nl),ht=zmax>zmin?((z[0]+z[1]+z[2]+z[3])/4-zmin)/(zmax-zmin):.5;
+        const mix=cc=>Math.round(Math.min(255,(cc*(0.65+0.55*ht)+50*(1-ht))*sh));
+        quads.push({d:(Pp[0][2]+Pp[1][2]+Pp[2][2]+Pp[3][2])/4,p:Pp,f:'rgba('+mix(rgb[0])+','+mix(rgb[1])+','+mix(rgb[2])+',0.92)'})}}
+    else if(a.kind==='curve3'||a.kind==='plane'){const pp=[];for(let i=0;i<=900;i++){let q;if(a.kind==='plane'){const x=-R+2*R*i/900;q=[x,a.f(x),0]}else{const t=-10+20*i/900;q=[a.fs[0](t),a.fs[1](t),a.fs[2](t)]}
+        if(q.every(isFinite)&&q.every(x=>Math.abs(x)<R*3))pp.push(P(q[0],q[1],q[2]));else pp.push(null)}lines.push({pp,col:it.color})}
+    else if(a.kind==='point3'){const q=a.fs.map(f=>f());if(q.every(isFinite))pts.push({q,col:it.color})}
+    }catch(e){}
+  });
+  quads.sort((A,B)=>B.d-A.d);
+  c.lineWidth=.6;c.strokeStyle=C.light?'rgba(0,0,0,.2)':'rgba(255,255,255,.14)';
+  quads.forEach(q=>{c.fillStyle=q.f;c.beginPath();c.moveTo(q.p[0][0],q.p[0][1]);for(let i=1;i<4;i++)c.lineTo(q.p[i][0],q.p[i][1]);c.closePath();c.fill();c.stroke()});
+  msAxes3(c,P,R,C);
+  lines.forEach(L2=>{c.strokeStyle=L2.col;c.lineWidth=2.8;c.lineJoin='round';c.beginPath();let pen=false;L2.pp.forEach(p=>{if(!p){pen=false;return}if(pen)c.lineTo(p[0],p[1]);else{c.moveTo(p[0],p[1]);pen=true}});c.stroke()});
+  pts.forEach(o=>{const q=o.q,p=P(q[0],q[1],q[2]),b=P(q[0],q[1],0),bx=P(q[0],0,0),by=P(0,q[1],0);c.strokeStyle=C.mute;c.setLineDash([3,4]);c.lineWidth=1;c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(p[0],p[1]);c.moveTo(bx[0],bx[1]);c.lineTo(b[0],b[1]);c.lineTo(by[0],by[1]);c.stroke();c.setLineDash([]);
+    c.fillStyle=o.col;c.beginPath();c.arc(p[0],p[1],5.5,0,7);c.fill();c.font='600 12px system-ui,sans-serif';c.fillStyle=C.text;c.textAlign='left';c.textBaseline='bottom';c.fillText('('+q.map(x=>msF(x,2)).join(', ')+')',p[0]+8,p[1]-5)});
+  const ci=document.getElementById('ms-coord');if(ci)ci.textContent='ドラッグで回転 · ピンチで拡大';
+}
+
+/* ---------- ベクトル ---------- */
+function msVList(){return MS.vdim===3?MS.vecs3:MS.vecs2}
+function msVSel(){return MS.vdim===3?MS.vsel3:MS.vsel}
+function msVev(n,env){
+  switch(n.k){
+    case 'n':return n.v;
+    case 'c':if(n.n==='pi')return Math.PI;if(n.n==='e')return Math.E;throw MSE.MErr('∞ は使えません');
+    case 'v':if(n.n in env.V){if(env.V[n.n]===null)throw{pending:1};return env.V[n.n]}env.par.add(n.n);msEnsureParam(n.n);return msPV[n.n];
+    case 'neg':{const a=msVev(n.a,env);return Array.isArray(a)?a.map(x=>-x):-a}
+    case 'tuple':return n.items.map(x=>{const r=msVev(x,env);if(Array.isArray(r))throw MSE.MErr('成分にベクトルは入れられません');return r});
+    case 'op':{const a=msVev(n.a,env),b=msVev(n.b,env),A=Array.isArray(a),B=Array.isArray(b);
+      if(n.o==='+'||n.o==='-'){if(A!==B)throw MSE.MErr('ベクトルと数は足せません');if(!A)return n.o==='+'?a+b:a-b;if(a.length!==b.length)throw MSE.MErr('次元が違います');return a.map((x,i)=>n.o==='+'?x+b[i]:x-b[i])}
+      if(n.o==='*'){if(A&&B){if(a.length!==b.length)throw MSE.MErr('次元が違います');return a.reduce((s,x,i)=>s+x*b[i],0)}if(A)return a.map(x=>x*b);if(B)return b.map(x=>x*a);return a*b}
+      if(n.o==='/'){if(B)throw MSE.MErr('ベクトルで割ることはできません');return A?a.map(x=>x/b):a/b}
+      if(A||B)throw MSE.MErr('ベクトルの累乗はできません');return MSE.F.pow(a,b)}
+    case 'fn':{const args=n.args.map(x=>msVev(x,env));
+      if(n.f==='abs'&&Array.isArray(args[0]))return Math.hypot(...args[0]);
+      if(args.some(Array.isArray))throw MSE.MErr(n.f+' はベクトルに使えません');
+      if(!MSE.F[n.f])throw MSE.MErr(n.f+' はここでは使えません');return MSE.F[n.f](...args)}
+  }
+  throw MSE.MErr('式を解釈できません');
+}
+function msVecResolve(){
+  const L=msVList(),dim=MS.vdim,V={},out={},par=new Set();
+  L.forEach(v=>{V[v.name]=null});
+  const asts={};L.forEach(v=>{try{asts[v.id]={a:MSE.parse(v.src),s:v.start&&v.start.trim()?MSE.parse(v.start):null}}catch(e){out[v.id]={err:e.msim?e.message:'式を解釈できません'}}});
+  for(let pass=0;pass<=L.length;pass++){let prog=false;
+    L.forEach(v=>{if(out[v.id])return;const A=asts[v.id];if(!A)return;
+      try{const r=msVev(A.a,{V,par});if(!Array.isArray(r))throw MSE.MErr('( , ) の形でベクトルを入力してください');if(r.length!==dim)throw MSE.MErr(dim===2?'2Dでは2成分 (x, y) です':'3Dでは3成分 (x, y, z) です');
+        let s=new Array(dim).fill(0);if(A.s){s=msVev(A.s,{V,par});if(!Array.isArray(s)||s.length!==dim)throw MSE.MErr('始点は ('+(dim===2?'x, y':'x, y, z')+') の形です')}
+        if(r.some(x=>!isFinite(x))||s.some(x=>!isFinite(x)))throw MSE.MErr('値が定まりません');
+        V[v.name]=r;out[v.id]={c:r,s,dep:A.a.k!=='tuple'};prog=true}
+      catch(e){if(e&&e.pending)return;out[v.id]={err:e&&e.msim?e.message:'式を解釈できません'};prog=true}});
+    if(!prog)break}
+  L.forEach(v=>{if(!out[v.id])out[v.id]={err:'お互いを参照していて決まりません'}});
+  return{r:out,params:[...par]};
+}
+function msVInfo(){const L=msVList(),R=msVecResolve().r,sel=msVSel().filter(id=>L.some(v=>v.id===id)&&R[id]&&R[id].c);return{L,R,sel}}
+function msOverbar(c,lx,ly,col){c.lineWidth=1.4;c.strokeStyle=col;c.beginPath();c.moveTo(lx-5,ly-11);c.lineTo(lx+6,ly-11);c.lineTo(lx+3,ly-13.5);c.stroke()}
+function msVArrow(c,a,b,col,wd,lab,dash){
+  const L=Math.hypot(b[0]-a[0],b[1]-a[1]);c.strokeStyle=col;c.lineWidth=wd;c.lineCap='round';c.setLineDash(dash||[]);c.beginPath();c.moveTo(a[0],a[1]);
+  const ang=Math.atan2(b[1]-a[1],b[0]-a[0]),hs=Math.min(15,L*0.45);c.lineTo(b[0]-hs*0.7*Math.cos(ang),b[1]-hs*0.7*Math.sin(ang));c.stroke();c.setLineDash([]);
+  if(L>2)msArrowHead(c,a,b,col,hs);
+  if(lab){const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=L?-(b[1]-a[1])/L:0,ny=L?(b[0]-a[0])/L:-1;const lx=mx+nx*15,ly=my+ny*15+4;
+    c.font='italic 700 16px "Times New Roman",serif';c.fillStyle=col;c.textAlign='center';c.textBaseline='middle';c.fillText(lab,lx,ly);if(lab.length<=2)msOverbar(c,lx,ly,col)}
+}
+function msDrawVec(){
+  const cv=document.getElementById('ms-cv');if(!cv)return;const{c,w,h}=msFit(cv),C=msCol();const{L,R,sel}=msVInfo();const F=MS.vfocus;const dim=MS.vdim;
+  let proj;
+  if(dim===2){const T=msGrid(c,w,h,MS.vv2,C);proj=q=>[T.X(q[0]),T.Y(q[1])]}
+  else{const P=msP3(MS.vv3,w,h);msFloor3(c,P,MS.vv3.R,C,w,h);msAxes3(c,P,MS.vv3.R,C);proj=q=>P(q[0],q[1],q[2])}
+  const add=(a,b)=>a.map((x,i)=>x+b[i]),scl=(a,k)=>a.map(x=>x*k),dotp=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+  if(sel.length===2){const A=R[sel[0]],B=R[sel[1]],a=A.c,b=B.c,s=A.s;
+    if(F==='area'||F==='cross'){const pts=[s,add(s,a),add(add(s,a),b),add(s,b)].map(proj);c.fillStyle=C.accent;c.globalAlpha=.17;c.beginPath();c.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();c.globalAlpha=1;
+      c.strokeStyle=C.mute;c.setLineDash([5,5]);c.lineWidth=1.3;c.beginPath();c.moveTo(pts[1][0],pts[1][1]);c.lineTo(pts[2][0],pts[2][1]);c.lineTo(pts[3][0],pts[3][1]);c.stroke();c.setLineDash([])}
+    if(F==='cross'&&dim===3){const x=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];msVArrow(c,proj(s),proj(add(s,x)),'#9b5de5',3,'a×b',[6,4])}
+    if(F==='proj'){const k=dotp(a,b)/(dotp(a,a)||1),p=add(s,scl(a,k)),tip=add(s,b);
+      c.strokeStyle=C.mute;c.setLineDash([5,5]);c.lineWidth=1.3;c.beginPath();const l0=proj(add(s,scl(a,-3))),l1=proj(add(s,scl(a,4)));c.moveTo(l0[0],l0[1]);c.lineTo(l1[0],l1[1]);const pt=proj(tip),pp=proj(p);c.moveTo(pt[0],pt[1]);c.lineTo(pp[0],pp[1]);c.stroke();c.setLineDash([]);
+      msVArrow(c,proj(s),pp,'#e8890c',4.5,'')}
+  }
+  L.forEach(v=>{const r=R[v.id];if(!v.on||!r||!r.c)return;const on=sel.indexOf(v.id)>=0;const e=add(r.s,r.c);
+    if(dim===3&&on){const b=proj([e[0],e[1],0]),t=proj(e),bx=proj([e[0],0,0]),by=proj([0,e[1],0]);c.strokeStyle=C.mute;c.lineWidth=1;c.setLineDash([3,4]);c.beginPath();c.moveTo(b[0],b[1]);c.lineTo(t[0],t[1]);c.moveTo(bx[0],bx[1]);c.lineTo(b[0],b[1]);c.lineTo(by[0],by[1]);c.stroke();c.setLineDash([])}
+    const pe=proj(e);msVArrow(c,proj(r.s),pe,v.color,on?3.8:2.6,v.name);
+    if(dim===2&&!r.dep&&!(v.start&&v.start.trim())&&msVDraggable(v)){c.fillStyle=v.color;c.globalAlpha=.22;c.beginPath();c.arc(pe[0],pe[1],on?11:9,0,7);c.fill();c.globalAlpha=1}
+    if(on){c.font='600 11px system-ui,sans-serif';c.fillStyle=C.dim;c.textAlign='left';c.textBaseline='top';c.fillText('('+r.c.map(x=>msF(x,2)).join(', ')+')',pe[0]+8,pe[1]+5)}});
+  if(sel.length===2&&(F==='angle'||F==='dot')){const A=R[sel[0]],B=R[sel[1]],a=A.c,b=B.c,o=A.s,na=Math.hypot(...a),nb=Math.hypot(...b);
+    if(na>0&&nb>0){const ua=scl(a,1/na),ub=scl(b,1/nb),cs=Math.max(-1,Math.min(1,dotp(ua,ub))),th=Math.acos(cs);
+      const rr=dim===2?34/MS.vv2.s:0.7*Math.min(na,nb,1.2);const pts=[];for(let i=0;i<=40;i++){const t=th*i/40,sn=Math.sin(th);const q=sn<1e-6?ua:ua.map((x,j)=>Math.sin(th-t)/sn*x+Math.sin(t)/sn*ub[j]);pts.push(proj(add(o,scl(q,rr))))}
+      const po=proj(o);c.fillStyle=C.accent;c.globalAlpha=.2;c.beginPath();c.moveTo(po[0],po[1]);pts.forEach(p=>c.lineTo(p[0],p[1]));c.closePath();c.fill();c.globalAlpha=1;c.strokeStyle=C.accent;c.lineWidth=2;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+      const m=pts[20],dx=m[0]-po[0],dy=m[1]-po[1],dl=Math.hypot(dx,dy)||1;c.font='italic 700 15px "Times New Roman",serif';c.fillStyle=C.accent;c.textAlign='center';c.textBaseline='middle';c.fillText('θ',m[0]+dx/dl*13,m[1]+dy/dl*13);
+      if(Math.abs(cs)<1e-9&&dim===2){const p1=proj(add(o,scl(ua,rr*0.5))),p2=proj(add(add(o,scl(ua,rr*0.5)),scl(ub,rr*0.5))),p3=proj(add(o,scl(ub,rr*0.5)));c.strokeStyle=C.accent;c.beginPath();c.moveTo(p1[0],p1[1]);c.lineTo(p2[0],p2[1]);c.lineTo(p3[0],p3[1]);c.stroke()}
+      if(B.s.some((x,i)=>Math.abs(x-o[i])>1e-9)){const vb=L.find(v=>v.id===sel[1]);msVArrow(c,po,proj(add(o,b)),vb?vb.color:C.mute,1.6,'',[5,5])}}}
+  const ci=document.getElementById('ms-coord');if(ci)ci.textContent=dim===2?'矢印の先をドラッグで変更 · 矢印タップで選択':'ドラッグで回転 · 矢印タップで選択';
+}
+function msVDraggable(v){return /^\s*\(\s*[-−]?[\d.]+\s*,\s*[-−]?[\d.]+\s*\)\s*$/.test(v.src)}
+function msVecDown(px,py){
+  if(MS.vdim!==2)return false;const cv=document.getElementById('ms-cv'),r=cv.getBoundingClientRect(),T=msV2(MS.vv2,r.width,r.height);const{L,R}=msVInfo();
+  let best=null,bd=26;L.forEach(v=>{const q=R[v.id];if(!v.on||!q||!q.c||q.dep||!msVDraggable(v))return;const e=[q.s[0]+q.c[0],q.s[1]+q.c[1]],d=Math.hypot(T.X(e[0])-px,T.Y(e[1])-py);if(d<bd){bd=d;best=v}});
+  if(best){msVDrag={id:best.id};return true}return false;
+}
+function msVecMove(px,py){
+  if(!msVDrag)return;const cv=document.getElementById('ms-cv'),r=cv.getBoundingClientRect(),T=msV2(MS.vv2,r.width,r.height);const v=msVList().find(x=>x.id===msVDrag.id);if(!v)return;
+  const q=msVecResolve().r[v.id],s=q&&q.s?q.s:[0,0];const sn=x=>{const k=Math.round(x*2)/2;return Math.abs(k)<1e-9?0:k};
+  const ns='('+String(sn(T.x(px)-s[0]))+', '+String(sn(T.y(py)-s[1]))+')';
+  if(ns!==v.src){v.src=ns;const inp=document.querySelector('.ms-in[data-bind="vec:'+v.id+'"]');if(inp){inp.value=ns;msPreview(inp)}msStore();msVecInfoRender();msReq()}
+}
+function msVecTap(px,py){
+  const cv=document.getElementById('ms-cv'),r=cv.getBoundingClientRect(),w=r.width,h=r.height;const{L,R}=msVInfo();let best=null,bd=22;
+  const segd=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy||1;let t=((px-a[0])*dx+(py-a[1])*dy)/l2;t=Math.max(0,Math.min(1,t));return Math.hypot(a[0]+t*dx-px,a[1]+t*dy-py)};
+  let proj;if(MS.vdim===2){const T=msV2(MS.vv2,w,h);proj=q=>[T.X(q[0]),T.Y(q[1])]}else{const P=msP3(MS.vv3,w,h);proj=q=>P(q[0],q[1],q[2])}
+  L.forEach(v=>{const q=R[v.id];if(!v.on||!q||!q.c)return;const e=q.s.map((x,i)=>x+q.c[i]);const d=segd(proj(q.s),proj(e));if(d<bd){bd=d;best=v}});
+  if(best)msVToggle(best.id);
+}
+function msVToggle(id){const S=msVSel(),i=S.indexOf(id);if(i>=0)S.splice(i,1);else{S.push(id);while(S.length>2)S.shift()}msStore();msVecRows();msVecInfoRender();msReq()}
+function msVFocus(f){MS.vfocus=f;msStore();msVecInfoRender();msReq()}
+function msVecInfoRender(){
+  const el=document.getElementById('ms-vinfo');if(!el)return;const{L,R,sel}=msVInfo();
+  const vv=id=>L.find(x=>x.id===id)||{name:'?',color:''};const vn=id=>'<b class="ms-vn" style="color:'+vv(id).color+'">'+vv(id).name+'</b>';
+  if(!sel.length){el.innerHTML='<div class="ms-vi-empty">矢印（または下の名前ボタン）をタップして選ぶと、大きさ・内積・なす角を確認できます。2つ選ぶと関係を計算します。</div>';return}
+  const dim=MS.vdim,F=MS.vfocus,dotp=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+  if(sel.length===1){const a=R[sel[0]].c,n2=dotp(a,a),n=Math.sqrt(n2);
+    let rows='<div class="ms-vi-row"><span>成分</span><b>'+vn(sel[0])+' = ('+a.map(msNum).join(', ')+')</b></div>';
+    rows+='<div class="ms-vi-row"><span>大きさ</span><b>|'+vn(sel[0])+'| = √('+a.map(x=>msPar(x)+'<sup>2</sup>').join(' + ')+') = '+msSqrtH(n2)+(Math.abs(n-Math.round(n))>1e-9?' ≈ '+msF(n,3):'')+'</b></div>';
+    if(n>0)rows+='<div class="ms-vi-row"><span>単位ベクトル</span><b>('+a.map(x=>msNum(x/n)).join(', ')+')</b></div>';
+    if(dim===2&&n>0)rows+='<div class="ms-vi-row"><span>x軸の正の向きとのなす角</span><b>'+msF(Math.atan2(a[1],a[0])*180/Math.PI,2)+'°</b></div>';
+    el.innerHTML='<div class="ms-vi-h">'+vn(sel[0])+' の情報 <small>もう1つ選ぶと内積・角度</small></div>'+rows;return}
+  const A=sel[0],B=sel[1],a=R[A].c,b=R[B].c,dot=dotp(a,b),na2=dotp(a,a),nb2=dotp(b,b),na=Math.sqrt(na2),nb=Math.sqrt(nb2);
+  const cs=na&&nb?Math.max(-1,Math.min(1,dot/(na*nb))):NaN,th=Math.acos(cs),deg=th*180/Math.PI;
+  const tabs=[['dot','内積'],['angle','なす角'],['len','大きさ'],['proj','正射影'],['area','面積']].concat(dim===3?[['cross','外積']]:[]);
+  const fr=(n,d)=>'<span class="mx-f"><span class="mx-fn">'+n+'</span><span class="mx-fd">'+d+'</span></span>';
+  let body='';
+  if(F==='dot'){body='<div class="ms-vi-big">'+vn(A)+' · '+vn(B)+' = '+msNum(dot)+'</div><div class="ms-vi-step">= '+a.map((x,i)=>msPar(x)+'×'+msPar(b[i])).join(' + ')+'</div><div class="ms-vi-step">= |'+vn(A)+'||'+vn(B)+'| cos θ = '+msSqrtH(na2)+' × '+msSqrtH(nb2)+' × cos '+msF(deg,1)+'°</div>'+
+    '<div class="ms-vi-tag">'+(Math.abs(dot)<1e-9?'内積 = 0 → 2つのベクトルは<b>垂直</b>':dot>0?'内積 &gt; 0 → なす角は<b>鋭角</b>':'内積 &lt; 0 → なす角は<b>鈍角</b>')+'</div>'}
+  else if(F==='angle'){const rad=isFinite(th)?(th<1e-12?'0':(MSE.guess(th,1e-9)||msF(th,4))):'—';
+    body='<div class="ms-vi-big">θ = '+msF(deg,2)+'° <small>（'+rad+' rad）</small></div><div class="ms-vi-step">cos θ = '+fr(vn(A)+' · '+vn(B),'|'+vn(A)+'||'+vn(B)+'|')+' = '+fr(msNum(dot),msSqrtH(na2)+' · '+msSqrtH(nb2))+' = '+(isFinite(cs)?msNum(cs):'—')+'</div>'+
+    '<div class="ms-vi-tag">'+(Math.abs(Math.abs(cs)-1)<1e-9?'<b>平行</b>（θ = '+(cs>0?'0°':'180°')+'）':Math.abs(cs)<1e-9?'<b>垂直</b>（θ = 90°）':'0° ≤ θ ≤ 180° の範囲で考えます')+'</div>'}
+  else if(F==='len'){const sm=a.map((x,i)=>x+b[i]),df=a.map((x,i)=>x-b[i]);
+    body='<div class="ms-vi-step">|'+vn(A)+'| = '+msSqrtH(na2)+'　|'+vn(B)+'| = '+msSqrtH(nb2)+'</div><div class="ms-vi-step">|'+vn(A)+' + '+vn(B)+'| = '+msSqrtH(dotp(sm,sm))+'　|'+vn(A)+' − '+vn(B)+'| = '+msSqrtH(dotp(df,df))+'</div>'+
+    '<div class="ms-vi-tag">|'+vn(A)+' + '+vn(B)+'|<sup>2</sup> = |'+vn(A)+'|<sup>2</sup> + 2'+vn(A)+'·'+vn(B)+' + |'+vn(B)+'|<sup>2</sup> = '+msNum(na2)+' + '+msPar(2*dot)+' + '+msNum(nb2)+' = '+msNum(dotp(sm,sm))+'</div>'}
+  else if(F==='proj'){const k=na2?dot/na2:NaN;
+    body='<div class="ms-vi-step">'+vn(B)+' の '+vn(A)+' 方向への正射影ベクトル（オレンジ）</div><div class="ms-vi-big">'+(isFinite(k)?msNum(k):'—')+' '+vn(A)+' = ('+a.map(x=>msNum(k*x)).join(', ')+')</div><div class="ms-vi-step">係数 = '+fr(vn(A)+' · '+vn(B),'|'+vn(A)+'|<sup>2</sup>')+' = '+fr(msNum(dot),msNum(na2))+'　長さ = '+(na?msNum(Math.abs(dot)/na):'—')+'</div>'}
+  else{
+    if(dim===2){const S=Math.abs(a[0]*b[1]-a[1]*b[0]);body='<div class="ms-vi-big">平行四辺形の面積 S = '+msNum(S)+'</div><div class="ms-vi-step">S = |x<sub>1</sub>y<sub>2</sub> − x<sub>2</sub>y<sub>1</sub>| = |'+msPar(a[0])+'×'+msPar(b[1])+' − '+msPar(b[0])+'×'+msPar(a[1])+'|</div><div class="ms-vi-step">三角形の面積 = '+msNum(S/2)+'</div><div class="ms-vi-tag">S = √( |'+vn(A)+'|<sup>2</sup>|'+vn(B)+'|<sup>2</sup> − ('+vn(A)+'·'+vn(B)+')<sup>2</sup> ) でも求められます</div>'}
+    else{const x=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],S2=dotp(x,x),S=Math.sqrt(S2);
+      body=(F==='cross'?'<div class="ms-vi-big">'+vn(A)+' × '+vn(B)+' = ('+x.map(msNum).join(', ')+')</div><div class="ms-vi-step">= ('+msPar(a[1])+'·'+msPar(b[2])+' − '+msPar(a[2])+'·'+msPar(b[1])+', '+msPar(a[2])+'·'+msPar(b[0])+' − '+msPar(a[0])+'·'+msPar(b[2])+', '+msPar(a[0])+'·'+msPar(b[1])+' − '+msPar(a[1])+'·'+msPar(b[0])+')</div><div class="ms-vi-tag">'+vn(A)+' × '+vn(B)+'（紫の点線）は '+vn(A)+' にも '+vn(B)+' にも垂直</div>':'')+
+      '<div class="ms-vi-'+(F==='cross'?'step':'big')+'">平行四辺形の面積 S = |'+vn(A)+' × '+vn(B)+'| = '+msSqrtH(S2)+(Math.abs(S-Math.round(S))>1e-9?' ≈ '+msF(S,3):'')+'</div><div class="ms-vi-step">三角形の面積 = '+msNum(S/2)+'</div>'}}
+  el.innerHTML='<div class="ms-vi-h">'+vn(A)+' と '+vn(B)+' <small>項目をタップで確認</small></div><div class="ms-vi-tabs">'+tabs.map(t=>'<button class="'+(F===t[0]?'on':'')+'" onclick="msVFocus(\''+t[0]+'\')">'+t[1]+'</button>').join('')+'</div><div class="ms-vi-body mx">'+body+'</div>';
+}
+
+/* ===== StudyTime 数学シミュレーター : UI (3) 画面・入力・パラメータ ===== */
+function msReq(){if(msDirty)return;msDirty=true;requestAnimationFrame(()=>{msDirty=false;try{msDraw()}catch(e){console.error(e)}})}
+function msDraw(){if(!MS)return;if(MS.mode==='graph'){if(MS.dim===3)msDrawGraph3();else msDrawGraph2()}else if(MS.mode==='vec')msDrawVec()}
+const MS_MODES=[['graph','グラフ'],['vec','ベクトル'],['calc','計算']];
+function msPane(){
+  msLoad();const m=MS.mode;
+  const modes='<div class="ms-modes">'+MS_MODES.map(x=>'<button class="'+(m===x[0]?'on':'')+'" onclick="msSetMode(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
+  if(m==='calc')return '<div class="ms" data-mode="calc">'+modes+msCalcHTML()+'<div class="ms-kbpad"></div></div>';
+  const dv=m==='graph'?MS.dim:MS.vdim;
+  return '<div class="ms" data-mode="'+m+'">'+modes+
+    '<div class="ms-stage"><canvas id="ms-cv"></canvas>'+
+      '<div class="ms-st-top"><div class="ms-dim"><button class="'+(dv===2?'on':'')+'" onclick="msSetDim(2)">2D<small> x·y</small></button><button class="'+(dv===3?'on':'')+'" onclick="msSetDim(3)">3D<small> x·y·z</small></button></div>'+
+      '<div class="ms-zoom"><button onclick="msZoomBtn(1.35)" aria-label="拡大">＋</button><button onclick="msZoomBtn(1/1.35)" aria-label="縮小">−</button><button onclick="msHome()" aria-label="初期表示">⌂</button></div></div>'+
+      '<div class="ms-coord" id="ms-coord"></div></div>'+
+    (m==='vec'?'<div class="ms-vinfo" id="ms-vinfo"></div>':'')+
+    '<div class="ms-list" id="ms-list"></div><div class="ms-params" id="ms-params"></div><div class="ms-ex" id="ms-ex"></div><div class="ms-kbpad"></div></div>';
+}
+function msBuild(){
+  msLoad();const pane=document.getElementById('deck-pane');if(!pane)return;
+  const cv=document.getElementById('ms-cv');
+  if(cv){
+    const is3=()=>MS.mode==='graph'?MS.dim===3:MS.vdim===3;
+    msGest(cv,{
+      down:(x,y)=>MS.mode==='graph'?(!is3()&&msGraphDown(x,y)):msVecDown(x,y),
+      move:(x,y)=>MS.mode==='graph'?msGraphMove(x,y):msVecMove(x,y),
+      up:()=>{msVDrag=null},
+      pan:(dx,dy)=>{if(is3()){const v=MS.mode==='graph'?MS.v3:MS.vv3;v.yaw-=dx*0.01;v.pitch=Math.max(-1.5,Math.min(1.5,v.pitch+dy*0.01))}else{const v=MS.mode==='graph'?MS.v2:MS.vv2;v.cx-=dx/v.s;v.cy+=dy/v.s}msStore();msReq()},
+      zoom:(f,x,y)=>{if(is3()){const v=MS.mode==='graph'?MS.v3:MS.vv3;v.zoom=Math.max(.25,Math.min(6,v.zoom*f))}else{const r=cv.getBoundingClientRect();msZoom2(MS.mode==='graph'?MS.v2:MS.vv2,f,x,y,r.width,r.height)}msStore();msReq()},
+      tap:(x,y)=>{msBlur();if(MS.mode==='graph'){if(!is3())msGraphTap(x,y)}else msVecTap(x,y)}
+    });
+    if(msRO)msRO.disconnect();if(window.ResizeObserver){msRO=new ResizeObserver(()=>msReq());msRO.observe(cv)}
+  }
+  if(MS.mode==='graph'){msGraphRows();msParamsRender();msExRender()}
+  else if(MS.mode==='vec'){msVecRows();msParamsRender();msVecInfoRender();msExRender()}
+  else{pane.querySelectorAll('.ms-in').forEach(msPreview);msCalcUpdate()}
+  msBindPane(pane);msKbEnsure();msReq();
+}
+function msBindPane(pane){
+  if(pane._msb)return;pane._msb=1;
+  pane.addEventListener('input',e=>{const t=e.target;if(t.classList&&t.classList.contains('ms-in'))msOnInput(t)});
+  pane.addEventListener('focusin',e=>{const t=e.target;if(t.classList&&t.classList.contains('ms-in')){msActive=t;msKbOpen()}});
+  pane.addEventListener('keydown',e=>{const t=e.target;if(t.classList&&t.classList.contains('ms-in')&&e.key==='Enter'){e.preventDefault();msKbEnter()}});
+}
+function msSetMode(m){msLoad();if(MS.mode===m)return;MS.mode=m;msTrace=null;msAnim=null;msStore();msKbClose();renderDeck()}
+function msSetDim(d){if(MS.mode==='graph')MS.dim=d;else MS.vdim=d;msTrace=null;msStore();msKbClose();renderDeck()}
+function msIs3(){return MS.mode==='graph'?MS.dim===3:MS.vdim===3}
+function msZoomBtn(f){const cv=document.getElementById('ms-cv');if(!cv)return;const r=cv.getBoundingClientRect();
+  if(msIs3()){const v=MS.mode==='graph'?MS.v3:MS.vv3;v.zoom=Math.max(.25,Math.min(6,v.zoom*f))}else msZoom2(MS.mode==='graph'?MS.v2:MS.vv2,f,r.width/2,r.height/2,r.width,r.height);msStore();msReq()}
+function msHome(){const d=JSON.parse(JSON.stringify(MS_DEF));if(MS.mode==='graph'){if(MS.dim===3)MS.v3=d.v3;else MS.v2=d.v2}else{if(MS.vdim===3)MS.vv3=d.vv3;else MS.vv2=d.vv2}msStore();msReq()}
+function msFieldH(bind,val,ph){return '<div class="ms-fw"><input class="ms-in" data-bind="'+bind+'" value="'+msEsc(val)+'" placeholder="'+msEsc(ph)+'" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="ms-pv"></div></div>'}
+function msPrettyH(src){try{return MSE.html(MSE.parse(msPrep(src)))}catch(e){return msEsc(src)}}
+
+/* グラフ行 */
+function msGraphRows(){
+  const el=document.getElementById('ms-list');if(!el)return;const L=msGList();
+  el.innerHTML='<div class="ms-lh">'+(MS.dim===3?'3D の式':'式')+' <small>入力するとすぐにグラフに反映されます</small></div>'+L.map(it=>'<div class="ms-row" data-id="'+it.id+'"><button class="ms-sw'+(it.on?' on':'')+'" style="--c:'+it.color+'" onclick="msGToggle(\''+it.id+'\')" aria-label="表示の切替"><i></i></button>'+
+    '<div class="ms-rin">'+msFieldH('expr:'+it.id,it.src,MS.dim===3?'z = f(x, y) を入力':'式を入力（例: y = x² − 1）')+'</div>'+
+    '<button class="ms-x" onclick="msGDel(\''+it.id+'\')" aria-label="削除">×</button></div>').join('')+
+    '<button class="ms-add" onclick="msGAdd()">＋ 式を追加</button>';
+  el.querySelectorAll('.ms-in').forEach(msPreview);
+}
+function msGToggle(id){const it=msGList().find(x=>x.id===id);if(it){it.on=!it.on;msStore();msGraphRows();msReq()}}
+function msGDel(id){const L=msGList(),i=L.findIndex(x=>x.id===id);if(i>=0){L.splice(i,1);if(msTrace&&msTrace.id===id)msTrace=null;msKbClose();msStore();msGraphRows();msParamsRender();msReq()}}
+function msNextColor(L){const used=L.map(x=>x.color);return MS_COLORS.find(c=>used.indexOf(c)<0)||MS_COLORS[L.length%MS_COLORS.length]}
+function msGAdd(src,focus){const L=msGList();const it={id:msUid('g'),src:src||'',color:msNextColor(L),on:true};L.push(it);msStore();msGraphRows();msParamsRender();msReq();
+  if(focus!==false){const inp=document.querySelector('.ms-in[data-bind="expr:'+it.id+'"]');if(inp)msFocus(inp)}}
+function msExRender(){
+  const el=document.getElementById('ms-ex');if(!el)return;let ex,fn;
+  if(MS.mode==='graph'){fn='msGAdd';ex=MS.dim===3?[['z=(x^2+y^2)/5','放物面'],['z=sin x cos y','波'],['z=x y/4','鞍点'],['z=a e^(-(x^2+y^2)/4)','山（a で高さ）'],['(2cos t, 2sin t, t/3)','らせん'],['(1, 2, 3)','点']]:
+    [['y=a(x-p)^2+q','平行移動'],['y=sin(kx)','三角関数'],['y=e^x','指数関数'],['y=log_2 x','対数関数'],['x^2+y^2=9','円'],['x^2/9+y^2/4=1','楕円'],['r=2cos(3θ)','極方程式'],['(cos 3t, sin 2t)','媒介変数'],['y>x^2-4','不等式'],['y=1/x','反比例']]}
+  else{fn='msVAdd';ex=MS.vdim===3?[['a+b','和'],['a-b','差'],['2a','実数倍'],['(2cos k, 2sin k, 1)','パラメータ']]:[['a+b','和'],['a-b','差'],['k a','実数倍'],['(2cos k, 2sin k)','回転']]}
+  el.innerHTML='<div class="ms-lh">'+(MS.mode==='graph'?'例をタップして追加':'演算を追加')+'</div><div class="ms-ex-l">'+ex.map(e=>'<button onclick="'+fn+'(\''+e[0].replace(/'/g,"\\'")+'\',false)"><span class="mx">'+msPrettyH(e[0])+'</span><small>'+e[1]+'</small></button>').join('')+'</div>'+
+    '<div class="ms-tip">'+(MS.mode==='graph'?(MS.dim===3?'ドラッグで回転、ピンチ／ホイールで拡大。z = f(x, y)、( x(t), y(t), z(t) )、点 ( a, b, c ) を表示できます。':'グラフをタップすると座標と接線の傾き。灰色の点（x切片・極値・交点）をタップすると正確な値を表示します。a・k など x, y 以外の文字は自動でスライダーになります。'):'名前を使って a+b、2a、a−b のような式も入力できます。2D では矢印の先（薄い丸）をドラッグして動かせます。'+(MS.vdim===3?'2つ選んで「外積」をタップすると a×b を表示します。':''))+'</div>';
+}
+
+/* ベクトル行 */
+function msVecRows(){
+  const el=document.getElementById('ms-list');if(!el)return;const L=msVList(),S=msVSel();
+  el.innerHTML='<div class="ms-lh">ベクトル <small>名前をタップで選択（2つまで）</small></div>'+L.map(v=>'<div class="ms-row ms-vrow" data-id="'+v.id+'"><button class="ms-vname'+(S.indexOf(v.id)>=0?' on':'')+'" style="--c:'+v.color+'" onclick="msVToggle(\''+v.id+'\')"><i>'+v.name+'</i></button>'+
+    '<div class="ms-rin">'+msFieldH('vec:'+v.id,v.src,MS.vdim===3?'(x, y, z)':'(x, y)')+
+    (v.showStart||(v.start&&v.start.trim())?'<div class="ms-start"><span>始点</span>'+msFieldH('vst:'+v.id,v.start,MS.vdim===3?'原点 (0, 0, 0)':'原点 (0, 0)')+'</div>':'')+'</div>'+
+    '<div class="ms-vbtns"><button class="ms-mini'+(v.on?'':' off')+'" onclick="msVVis(\''+v.id+'\')">'+(v.on?'表示':'隠す')+'</button><button class="ms-mini" onclick="msVStart(\''+v.id+'\')">始点</button><button class="ms-x" onclick="msVDel(\''+v.id+'\')" aria-label="削除">×</button></div></div>').join('')+
+    '<button class="ms-add" onclick="msVAdd()">＋ ベクトルを追加</button>';
+  el.querySelectorAll('.ms-in').forEach(msPreview);
+}
+function msVVis(id){const v=msVList().find(x=>x.id===id);if(v){v.on=!v.on;msStore();msVecRows();msReq()}}
+function msVStart(id){const v=msVList().find(x=>x.id===id);if(v){v.showStart=!(v.showStart||(v.start&&v.start.trim()));if(!v.showStart)v.start='';msKbClose();msStore();msVecRows();msVecInfoRender();msReq()}}
+function msVDel(id){const L=msVList(),i=L.findIndex(x=>x.id===id);if(i>=0){L.splice(i,1);const S=msVSel(),j=S.indexOf(id);if(j>=0)S.splice(j,1);msKbClose();msStore();msVecRows();msVecInfoRender();msParamsRender();msReq()}}
+function msVAdd(src,focus){const L=msVList();const name=MS_VNAMES.find(n=>!L.some(v=>v.name===n))||('v'+L.length);
+  const it={id:msUid('v'),name,src:src||(MS.vdim===3?'(1, 1, 1)':'(1, 1)'),start:'',color:msNextColor(L),on:true};L.push(it);msStore();msVecRows();msParamsRender();msVecInfoRender();msReq();
+  if(focus!==false){const inp=document.querySelector('.ms-in[data-bind="vec:'+it.id+'"]');if(inp)msFocus(inp)}}
+
+/* パラメータ（スライダー） */
+function msParamsRender(){
+  const el=document.getElementById('ms-params');if(!el)return;const ps=msUsedParams();ps.forEach(msEnsureParam);
+  if(!ps.length){el.innerHTML='';return}
+  el.innerHTML='<div class="ms-lh">スライダー <small>式の中の文字を動かす · ▶ で自動再生</small></div>'+ps.map(n=>{const p=MS.params[n],on=msAnim&&msAnim.n===n;return '<div class="ms-prow" data-p="'+n+'"><div class="ms-ptop"><i class="mx-v">'+n+'</i><span>=</span><b id="ms-pv-'+n+'">'+msF(p.v,2)+'</b>'+
+    '<div class="ms-prng"><input value="'+p.min+'" inputmode="decimal" aria-label="最小" onchange="msPRange(\''+n+'\',\'min\',this.value)"><span>〜</span><input value="'+p.max+'" inputmode="decimal" aria-label="最大" onchange="msPRange(\''+n+'\',\'max\',this.value)"></div>'+
+    '<button class="ms-play'+(on?' on':'')+'" onclick="msPlay(\''+n+'\')" aria-label="再生">'+(on?'❚❚':'▶')+'</button></div>'+
+    '<input type="range" min="'+p.min+'" max="'+p.max+'" step="'+p.step+'" value="'+p.v+'" oninput="msPSet(\''+n+'\',this.value)"></div>'}).join('');
+}
+function msPAfter(){if(MS.mode==='vec'){msVecInfoRender();msVecPvAll()}else msValPvAll();msReq()}
+function msPSet(n,v){v=+v;MS.params[n].v=v;msPV[n]=v;const e=document.getElementById('ms-pv-'+n);if(e)e.textContent=msF(v,2);msStore();msPAfter()}
+function msPRange(n,k,v){v=parseFloat(String(v).replace('−','-'));if(!isFinite(v)){msParamsRender();return}const p=MS.params[n];p[k]=v;if(p.min>=p.max){if(k==='min')p.max=p.min+1;else p.min=p.max-1}
+  p.step=+Math.pow(10,Math.floor(Math.log10((p.max-p.min)/50))).toPrecision(1);p.v=Math.min(p.max,Math.max(p.min,p.v));msPV[n]=p.v;msStore();msParamsRender();msPAfter()}
+function msPlay(n){if(msAnim&&msAnim.n===n){msAnim=null;msParamsRender();return}msAnim={n,dir:1,t:performance.now()};msParamsRender();
+  const step=now=>{if(!msAnim||msAnim.n!==n||!document.getElementById('ms-params')){return}const p=MS.params[n],dt=Math.min(.05,(now-msAnim.t)/1000);msAnim.t=now;let v=p.v+msAnim.dir*(p.max-p.min)*dt/4;
+    if(v>p.max){v=p.max;msAnim.dir=-1}if(v<p.min){v=p.min;msAnim.dir=1}p.v=v;msPV[n]=v;const e=document.getElementById('ms-pv-'+n);if(e)e.textContent=msF(v,2);
+    const r=document.querySelector('.ms-prow[data-p="'+n+'"] input[type=range]');if(r)r.value=v;msPAfter();requestAnimationFrame(step)};
+  requestAnimationFrame(step)}
+
+/* 入力・プレビュー */
+function msOnInput(t){
+  const b=t.dataset.bind||'',v=t.value;
+  if(b.startsWith('expr:')){const it=msGList().find(x=>x.id===b.slice(5));if(it){it.src=v;msGetA(it,MS.dim);if(msTrace&&msTrace.id===it.id)msTrace=null;msParamsRender();msReq()}}
+  else if(b.startsWith('vec:')){const it=msVList().find(x=>x.id===b.slice(4));if(it){it.src=v;msParamsRender();msVecInfoRender();msVecPvAll();msReq()}}
+  else if(b.startsWith('vst:')){const it=msVList().find(x=>x.id===b.slice(4));if(it){it.start=v;msVecInfoRender();msReq()}}
+  else if(b.startsWith('calc.')){MS.calc[b.slice(5)]=v;msCalcUpdate()}
+  msPreview(t);msStore();
+}
+function msVecPvAll(){document.querySelectorAll('.ms-in[data-bind^="vec:"]').forEach(msPreview)}
+function msValPvAll(){document.querySelectorAll('.ms-in[data-bind^="expr:"]').forEach(i=>{const it=msGList().find(x=>x.id===i.dataset.bind.slice(5));if(it&&msGetA(it,MS.dim).kind==='value')msPreview(i)})}
+function msPreview(t){
+  const pv=t.parentNode.querySelector('.ms-pv');if(!pv)return;const b=t.dataset.bind||'',v=t.value.trim();
+  if(!v){pv.innerHTML='';pv.className='ms-pv';return}
+  const err=m=>{pv.className='ms-pv err';pv.textContent=m};
+  if(b.startsWith('expr:')){const it=msGList().find(x=>x.id===b.slice(5));if(!it)return;const a=msGetA(it,MS.dim);
+    if(a.kind==='err')return err(a.err);if(a.kind==='empty'){pv.innerHTML='';return}
+    let extra='';if(a.kind==='value'){const val=a.f();extra=' = '+(isFinite(val)?msNum(val):'—')}
+    pv.className='ms-pv';pv.innerHTML='<span class="ms-kind">'+(MS_KIND[a.kind]||'')+'</span><span class="mx">'+MSE.html(a.ast)+extra+'</span>';return}
+  if(b.startsWith('vec:')){const it=msVList().find(x=>x.id===b.slice(4));let ast;try{ast=MSE.parse(v)}catch(e){return err(e.msim?e.message:'式を解釈できません')}
+    const r=msVecResolve().r[it?it.id:''];if(r&&r.err)return err(r.err);
+    pv.className='ms-pv';pv.innerHTML='<span class="mx"><b class="ms-vn" style="color:'+(it?it.color:'')+'">'+(it?it.name:'')+'</b> = '+MSE.html(ast)+(r&&r.c&&ast.k!=='tuple'?' = ('+r.c.map(msNum).join(', ')+')':'')+'</span>';return}
+  if(/^[-−]?\d+(\.\d+)?$/.test(v)){pv.innerHTML='';pv.className='ms-pv';return}
+  try{const ast=MSE.parse(msPrep(v));pv.className='ms-pv';pv.innerHTML='<span class="mx">'+MSE.html(ast)+'</span>'}catch(e){err(e.msim?e.message:'式を解釈できません')}
+}
+
+/* ===== StudyTime 数学シミュレーター : UI (4) 計算モード ===== */
+const MS_CTABS=[['eval','式の計算'],['lim','極限'],['diff','微分'],['int','積分'],['sum','Σ 数列の和'],['comb','順列・組合せ']];
+function msCF(k,label,ph){return '<div class="ms-cfield"><label>'+label+'</label>'+msFieldH('calc.'+k,MS.calc[k],ph)+'</div>'}
+function msCalcHTML(){
+  const c=MS.calc,t=c.tab;let f='';
+  if(t==='eval')f=msCF('ev','式','例: 5C2 + √8 、 sin(π/6) 、 10!');
+  else if(t==='lim')f=msCF('lf','f(x)','例: sin(x)/x')+'<div class="ms-cg2">'+msCF('la','x →','0 や ∞')+'<div class="ms-cfield"><label>近づき方</label><div class="ms-seg">'+[['both','両側'],['+','右 +0'],['-','左 −0']].map(o=>'<button class="'+(c.ldir===o[0]?'on':'')+'" onclick="msCSet(\'ldir\',\''+o[0]+'\')">'+o[1]+'</button>').join('')+'</div></div></div>';
+  else if(t==='diff')f=msCF('df','f(x)','例: x^3 − 3x')+msCF('dx','接線を引く点 x =（空欄可）','例: 2');
+  else if(t==='int')f=msCF('inf','f(x)','例: x^2 − 2x')+'<div class="ms-cg2">'+msCF('ia','下端 a','空欄で不定積分')+msCF('ib','上端 b','∞ も可')+'</div>';
+  else if(t==='sum')f=msCF('sf','一般項（k の式）','例: k^2')+'<div class="ms-cg2">'+msCF('sa','k =','1')+msCF('sb','から … まで','10 や ∞')+'</div>';
+  else if(t==='comb')f='<div class="ms-cg2">'+msCF('cn','n（全体の個数）','5')+msCF('cr','r（選ぶ個数）','2')+'</div>';
+  return '<div class="ms-ctabs">'+MS_CTABS.map(x=>'<button class="'+(t===x[0]?'on':'')+'" onclick="msCTab(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>'+
+    '<div class="ms-cin">'+f+'</div><div id="ms-cres" class="ms-cres"></div>';
+}
+function msCTab(t){MS.calc.tab=t;msStore();msKbClose();renderDeck()}
+function msCSet(k,v){MS.calc[k]=v;msStore();const b=document.querySelector('.ms-seg');if(b)b.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.getAttribute('onclick').indexOf("'"+v+"'")>0));msCalcUpdate()}
+function msBound(s){s=String(s||'').trim();if(!s)return NaN;return MSE.evalNum(s)}
+function msRes(label,valH,sub){return '<div class="ms-res"><div class="ms-res-l mx">'+label+'</div><div class="ms-res-v mx">'+valH+'</div>'+(sub?'<div class="ms-res-s mx">'+sub+'</div>':'')+'</div>'}
+function msValH(v){if(isNaN(v))return '<span class="ms-na">定まりません</span>';if(!isFinite(v))return v>0?'∞':'−∞';const ex=msNum(v),dec=MSE.fmtH(v,10);
+  const plain=s=>s.replace(/<[^>]+>/g,'').replace(/−/g,'-');return ex+(plain(ex)!==plain(dec)?' <span class="ms-approx">≈ '+dec+'</span>':'')}
+function msBH(v){return v===Infinity?'∞':v===-Infinity?'−∞':msNum(v)}
+function msNoOther(ast,v){const fv=[...MSE.freeVars(ast)].filter(x=>x!==v);if(fv.length)throw MSE.MErr(v+' 以外の文字（'+fv.join(', ')+'）は使えません')}
+function msCalcUpdate(){
+  const el=document.getElementById('ms-cres');if(!el)return;const c=MS.calc;let h='',mini=null;
+  try{
+  if(c.tab==='eval'){const s=c.ev.trim();
+    if(!s)h='<div class="ms-tip">数式を入力すると、その場で計算します。π・e・√・三角関数・log・5C2・5P2・5!・∫・Σ・lim も使えます。</div>';
+    else{const ast=MSE.parse(msPrep(s));const fv=[...MSE.freeVars(ast)];
+      if(fv.length===1&&fv[0]==='x'&&ast.k!=='rel'&&ast.k!=='tuple'){const d=MSE.deriv(ast,'x'),I=MSE.integSym(ast,'x');
+        h=msRes('f(x) =',MSE.html(ast),'x を含む式です（グラフで見るときは「グラフ」へ）')+msRes('導関数 f′(x)',MSE.html(d))+(I?msRes('不定積分 ∫ f(x) dx',MSE.html(I)+' + <i class="mx-v">C</i>'):'');
+        mini={fs:[{f:MSE.makeFn(ast,['x'],{}),color:MS_COLORS[1]}],x0:-5,x1:5}}
+      else if(fv.length)throw MSE.MErr('文字 '+fv.join(', ')+' に数値を入れると計算できます');
+      else{const v=MSE.evalStr(msPrep(s));h=msRes(MSE.html(ast)+' =','<span class="ms-big">'+msValH(v)+'</span>')+'<button class="btn sm ms-histadd" onclick="msHistAdd()">履歴に保存</button>'}}
+    if(c.hist.length)h+='<div class="ms-hist"><div class="ms-lh">履歴</div>'+c.hist.slice().reverse().map((x,i)=>'<button onclick="msHistUse('+(c.hist.length-1-i)+')"><span class="mx">'+msPrettyH(x.s)+'</span><b class="mx">= '+msNum(x.v)+'</b></button>').join('')+'</div>'}
+  else if(c.tab==='lim'){const ast=MSE.parse(msPrep(c.lf));msNoOther(ast,'x');const f=MSE.makeFn(ast,['x'],{});const a=msBound(c.la);if(isNaN(a))throw MSE.MErr('x が近づく値を入力してください');
+    const r=MSE.limit(f,a,c.ldir==='both'||!isFinite(a)?null:c.ldir);
+    const show=o=>!o?'—':o.type==='num'?msValH(Math.abs(o.v)<1e-9?0:o.v):o.type==='+inf'?'∞':o.type==='-inf'?'−∞':o.type==='osc'?'振動して定まらない':o.type==='diff'?'存在しない':'定まらない';
+    const aH=msBH(a)+(isFinite(a)&&c.ldir==='+'?' + 0':isFinite(a)&&c.ldir==='-'?' − 0':'');
+    h=msRes('<span class="mx-limw"><span class="mx-fnm">lim</span><small><i class="mx-v">x</i>→'+aH+'</small></span>'+MSE.html(ast)+' =','<span class="ms-big">'+show(r.main)+'</span>',r.main.type==='diff'&&r.R&&r.L?'右側極限と左側極限が一致しないため、極限は存在しません':'');
+    if(isFinite(a)&&c.ldir==='both'&&r.R&&r.L)h+='<div class="ms-lr"><div>右側極限 <span class="mx"><i class="mx-v">x</i>→'+msNum(a)+'+0</span><b class="mx">'+show(r.R)+'</b></div><div>左側極限 <span class="mx"><i class="mx-v">x</i>→'+msNum(a)+'−0</span><b class="mx">'+show(r.L)+'</b></div></div>';
+    let rows='';
+    if(isFinite(a)){[1,0.1,0.01,0.001,0.0001].forEach(d=>{rows+='<tr><td>'+msF(a-d,5)+'</td><td>'+msF(f(a-d),6)+'</td><td>'+msF(a+d,5)+'</td><td>'+msF(f(a+d),6)+'</td></tr>'});
+      h+='<div class="ms-tbl"><div class="ms-lh">近づく様子</div><table><thead><tr><th>x（左から）</th><th>f(x)</th><th>x（右から）</th><th>f(x)</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+    else{[10,100,1000,1e4,1e5].forEach(X=>{const x=a>0?X:-X;rows+='<tr><td>'+msF(x,0)+'</td><td>'+msF(f(x),6)+'</td></tr>'});h+='<div class="ms-tbl"><div class="ms-lh">近づく様子</div><table><thead><tr><th>x</th><th>f(x)</th></tr></thead><tbody>'+rows+'</tbody></table></div>'}
+    mini={fs:[{f,color:MS_COLORS[1]}],x0:isFinite(a)?a-3:(a>0?0:-40),x1:isFinite(a)?a+3:(a>0?40:0),vline:isFinite(a)?a:null,hole:isFinite(a)&&r.main.type==='num'?[a,r.main.v]:null,hline:!isFinite(a)&&r.main.type==='num'?r.main.v:null}}
+  else if(c.tab==='diff'){const ast=MSE.parse(msPrep(c.df));msNoOther(ast,'x');
+    const d1=MSE.deriv(ast,'x'),d2=MSE.deriv(d1,'x'),f=MSE.makeFn(ast,['x'],{}),g=MSE.makeFn(d1,['x'],{});
+    h=msRes('<i class="mx-v">f</i> ′(<i class="mx-v">x</i>) =','<span class="ms-big">'+MSE.html(d1)+'</span>')+msRes('<i class="mx-v">f</i> ″(<i class="mx-v">x</i>)（第2次導関数）=',MSE.html(d2));
+    const a=msBound(c.dx);let tan=null;
+    if(isFinite(a)){const fa=f(a),m=g(a);if(isFinite(fa)&&isFinite(m)){const b=fa-m*a;tan={a,fa,m};
+      const mt=Math.abs(m)<1e-12?'':(Math.abs(m-1)<1e-12?'':Math.abs(m+1)<1e-12?'−':msNum(m))+'<i class="mx-v">x</i>';
+      const bt=Math.abs(b)<1e-12?(mt?'':'0'):(mt?(b>0?' + ':' − ')+msNum(Math.abs(b)):msNum(b));
+      h+='<div class="ms-lr"><div><i class="mx-v">f</i>('+msNum(a)+')<b class="mx">'+msNum(fa)+'</b></div><div><i class="mx-v">f</i> ′('+msNum(a)+')（接線の傾き）<b class="mx">'+msNum(m)+'</b></div></div>'+msRes('<i class="mx-v">x</i> = '+msNum(a)+' における接線','<i class="mx-v">y</i> = '+mt+bt)}}
+    mini={fs:[{f,color:MS_COLORS[1],lab:'f(x)'},{f:g,color:MS_COLORS[0],lab:'f′(x)',dash:[6,5]}],x0:isFinite(a)?a-4:-4,x1:isFinite(a)?a+4:4,tan}}
+  else if(c.tab==='int'){const ast=MSE.parse(msPrep(c.inf));msNoOther(ast,'x');
+    const f=MSE.makeFn(ast,['x'],{}),F=MSE.integSym(ast,'x');
+    h=msRes('不定積分 ∫ '+MSE.html(ast)+' d<i class="mx-v">x</i> =',F?MSE.html(F)+' + <i class="mx-v">C</i>':'<span class="ms-na">基本形では表せません（定積分は数値で計算できます）</span>');
+    const sa=String(c.ia).trim(),sb=String(c.ib).trim();
+    if(sa||sb){const a=msBound(sa),b=msBound(sb);if(isNaN(a)||isNaN(b))throw MSE.MErr('下端と上端の両方を入力してください');
+      const r=MSE.integrate(f,a,b);const v=r.v,ok=isFinite(v)&&!(r.bad>3&&r.err>1e-6)&&!(r.inf&&r.err>1e-4*Math.max(1,Math.abs(v)));
+      let sub='';if(F&&isFinite(a)&&isFinite(b)){const Ff=MSE.makeFn(F,['x'],{}),Fb=Ff(b),Fa=Ff(a);if(isFinite(Fb)&&isFinite(Fa))sub='= [ '+MSE.html(F)+' ]<sub>'+msNum(a)+'</sub><sup>'+msNum(b)+'</sup> = '+msNum(Fb)+' − '+msPar(Fa)}
+      h+=msRes('<span class="mx-big">∫</span><span class="mx-lim"><span>'+msBH(b)+'</span><span>'+msBH(a)+'</span></span>'+MSE.html(ast)+' d<i class="mx-v">x</i> =','<span class="ms-big">'+(ok?msValH(Math.abs(v)<1e-12?0:v):'<span class="ms-na">発散するか、計算できません</span>')+'</span>',sub);
+      if(ok&&isFinite(a)&&isFinite(b)){const ar=msAbsArea(f,a,b);if(Math.abs(ar-Math.abs(v))>1e-7)h+=msRes('x軸とで囲まれた面積 ∫|f(x)|dx',msValH(ar),'x軸より下の部分は、定積分ではマイナスとして数えられます')}
+      const lo=isFinite(a)?a:(isFinite(b)?b-10:-10),hi=isFinite(b)?b:lo+10,pad=Math.abs(hi-lo)*0.3+0.5;
+      mini={fs:[{f,color:MS_COLORS[1]}],x0:Math.min(lo,hi)-pad,x1:Math.max(lo,hi)+pad,shade:{a:Math.min(lo,hi),b:Math.max(lo,hi),f}}}
+    else mini={fs:[{f,color:MS_COLORS[1],lab:'f(x)'}].concat(F?[{f:MSE.makeFn(F,['x'],{}),color:MS_COLORS[2],lab:'F(x)（C=0）',dash:[6,5]}]:[]),x0:-4,x1:4}}
+  else if(c.tab==='sum'){const ast=MSE.parse(msPrep(c.sf));msNoOther(ast,'k');
+    const f=MSE.makeFn(ast,['k'],{}),a=msBound(c.sa),b=msBound(c.sb);if(!isFinite(a)||isNaN(b))throw MSE.MErr('k の範囲を入力してください');if(b<a)throw MSE.MErr('終わりの値は始めの値以上にしてください');
+    const v=MSE.F.sum(f,a,b);const terms=[];const a0=Math.ceil(a);for(let k=a0;k<a0+4&&k<=b;k++)terms.push(msNum(f(k)));
+    h=msRes('<span class="mx-sig"><span>'+msBH(b)+'</span><b>Σ</b><span><i class="mx-v">k</i>='+msNum(a)+'</span></span>'+MSE.html(ast)+' =','<span class="ms-big">'+msValH(v)+'</span>','= '+terms.join(' + ')+(b-a0>=4?' + …':'')+(b===Infinity&&!isFinite(v)?'（発散）':''));
+    if(MSE.polyOf(ast,'k'))h+='<div class="ms-tip">公式：Σk = <sup>1</sup>⁄<sub>2</sub>n(n+1)、Σk² = <sup>1</sup>⁄<sub>6</sub>n(n+1)(2n+1)、Σk³ = {<sup>1</sup>⁄<sub>2</sub>n(n+1)}²</div>';
+    const bars=[];let s=0;for(let k=a0;k<=Math.min(b,a0+29);k++){s+=f(k);bars.push([k,s])}
+    mini={bars,limit:b===Infinity&&isFinite(v)?v:null}}
+  else if(c.tab==='comb'){const n=msBound(c.cn),r=msBound(c.cr);if(!Number.isInteger(n)||!Number.isInteger(r)||n<0||r<0)throw MSE.MErr('n と r は 0 以上の整数で入力してください');if(n>170||r>170)throw MSE.MErr('170 以下の数にしてください');
+    const F=MSE.F,big=v=>MSE.fmtH(v,12);
+    const prodP=r>0&&r<=8&&r<=n?Array.from({length:r},(_,i)=>n-i).join('·'):'',prodR=r>0&&r<=8?Array.from({length:r},(_,i)=>r-i).join('·'):'';
+    const fr=(a,b)=>'<span class="mx-f"><span class="mx-fn">'+a+'</span><span class="mx-fd">'+b+'</span></span>';
+    h='<div class="ms-cgrid">'+
+      msRes('順列 <sub>'+n+'</sub>P<sub>'+r+'</sub>','<span class="ms-big">'+big(F.P(n,r)||0)+'</span>',r>n?'r &gt; n なので 0':prodP?'= '+prodP+'　（'+n+' 個から '+r+' 個選んで並べる）':r===0?'何も選ばない並べ方は 1 通り':'= '+fr(n+'!','('+n+'−'+r+')!'))+
+      msRes('組合せ <sub>'+n+'</sub>C<sub>'+r+'</sub>','<span class="ms-big">'+big(F.C(n,r))+'</span>',r>n?'r &gt; n なので 0':prodP&&prodR?'= '+fr(prodP,prodR)+' = '+fr('<sub>'+n+'</sub>P<sub>'+r+'</sub>',r+'!')+(2*r>n?'　（= <sub>'+n+'</sub>C<sub>'+(n-r)+'</sub>）':''):'= '+fr('n!','r!(n−r)!'))+
+      msRes('重複順列 '+n+'<sup>'+r+'</sup>','<span class="ms-big">'+big(Math.pow(n,r))+'</span>','同じものを何度選んでもよい並べ方')+
+      msRes('重複組合せ <sub>'+n+'</sub>H<sub>'+r+'</sub>','<span class="ms-big">'+big(F.H(n,r))+'</span>','= <sub>'+(n+r-1)+'</sub>C<sub>'+r+'</sub>（同じものを何度選んでもよい選び方）')+
+      msRes(n+'!（階乗）','<span class="ms-big">'+big(F.fact(n))+'</span>',n>0&&n<=10?'= '+Array.from({length:n},(_,i)=>n-i).join('·'):'')+
+      msRes('円順列 ('+n+'−1)!','<span class="ms-big">'+(n>0?big(F.fact(n-1)):'—')+'</span>','円形に並べる方法（回転して重なるものは同じ）')+'</div>';
+    if(n<=14){let tri='';for(let i=0;i<=n;i++){let row='';for(let j=0;j<=i;j++){const on=i===n&&j===r;row+='<span class="'+(on?'on':i===n?'cur':'')+'">'+F.C(i,j)+'</span>'}tri+='<div>'+row+'</div>'}
+      h+='<div class="ms-pascal"><div class="ms-lh">パスカルの三角形 <small>'+n+' 段目の左から '+r+' 番目（0 から数える）が <sub>'+n+'</sub>C<sub>'+r+'</sub></small></div><div class="ms-tri">'+tri+'</div></div>'}}
+  }catch(e){h='<div class="ms-cerr">'+msEsc(e&&e.msim?e.message:'式を解釈できません')+'</div>'}
+  if(mini)h+='<div class="ms-mini-w"><canvas id="ms-mini"></canvas></div>';
+  el.innerHTML=h;
+  if(mini){const cv=document.getElementById('ms-mini');requestAnimationFrame(()=>{try{msMini(cv,mini)}catch(e){console.error(e)}})}
+}
+function msAbsArea(f,a,b){if(a>b){const t=a;a=b;b=t}const N=800,cuts=[a];let pv=f(a);for(let i=1;i<=N;i++){const x=a+(b-a)*i/N,v=f(x);if(isFinite(pv)&&isFinite(v)&&(pv>0)!==(v>0)&&v!==0){let lo=x-(b-a)/N,hi=x,fl=f(lo);for(let k=0;k<60;k++){const m=(lo+hi)/2,fm=f(m);if((fm>0)===(fl>0)){lo=m;fl=fm}else hi=m}cuts.push((lo+hi)/2)}pv=v}cuts.push(b);
+  let s=0;for(let i=0;i<cuts.length-1;i++)s+=Math.abs(MSE.integrate(f,cuts[i],cuts[i+1]).v);return s}
+function msHistAdd(){const s=MS.calc.ev.trim();if(!s)return;try{const v=MSE.evalStr(msPrep(s));MS.calc.hist=MS.calc.hist.filter(x=>x.s!==s);MS.calc.hist.push({s,v});if(MS.calc.hist.length>20)MS.calc.hist.shift();msStore();msCalcUpdate()}catch(e){}}
+function msHistUse(i){const x=MS.calc.hist[i];if(!x)return;MS.calc.ev=x.s;const inp=document.querySelector('.ms-in[data-bind="calc.ev"]');if(inp){inp.value=x.s;msPreview(inp)}msStore();msCalcUpdate()}
+function msMini(cv,o){
+  if(!cv)return;const{c,w,h}=msFit(cv),C=msCol();
+  if(o.bars){const B=o.bars;if(!B.length)return;let lo=Math.min(0,...B.map(b=>b[1])),hi=Math.max(0,...B.map(b=>b[1]));if(o.limit!=null){lo=Math.min(lo,o.limit);hi=Math.max(hi,o.limit)}if(hi===lo)hi=lo+1;const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
+    c.fillStyle=C.bg;c.fillRect(0,0,w,h);const L=36,bw=(w-L-10)/B.length,Y=v=>h-18-(v-lo)/(hi-lo)*(h-30);
+    c.strokeStyle=C.line;c.beginPath();c.moveTo(L,Y(0));c.lineTo(w-6,Y(0));c.stroke();
+    B.forEach((b,i)=>{c.fillStyle=MS_COLORS[1];c.globalAlpha=.8;const y0=Y(0),y1=Y(b[1]);c.fillRect(L+i*bw+bw*0.15,Math.min(y0,y1),bw*0.7,Math.abs(y1-y0));c.globalAlpha=1;
+      if(B.length<=15||i%Math.ceil(B.length/10)===0){c.fillStyle=C.mute;c.font='600 10px system-ui,sans-serif';c.textAlign='center';c.textBaseline='top';c.fillText(String(b[0]),L+i*bw+bw/2,h-15)}});
+    c.fillStyle=C.mute;c.textAlign='right';c.textBaseline='middle';c.font='600 10px system-ui,sans-serif';[lo+pad,hi-pad].forEach(v=>c.fillText(msF(v,2),L-4,Y(v)));
+    if(o.limit!=null){c.strokeStyle=MS_COLORS[0];c.setLineDash([6,5]);c.lineWidth=1.5;c.beginPath();c.moveTo(L,Y(o.limit));c.lineTo(w-6,Y(o.limit));c.stroke();c.setLineDash([]);c.fillStyle=MS_COLORS[0];c.textAlign='right';c.textBaseline='bottom';c.fillText('極限 '+msF(o.limit,4),w-8,Y(o.limit)-3)}
+    c.fillStyle=C.dim;c.textAlign='left';c.textBaseline='top';c.fillText('部分和 S',L+4,4);return}
+  const xs=[];const N=400;let lo=Infinity,hi=-Infinity;const all=[];
+  o.fs.forEach(F=>{const ys=[];for(let i=0;i<=N;i++){const x=o.x0+(o.x1-o.x0)*i/N,y=F.f(x);ys.push(y);if(isFinite(y))all.push(y)}F.ys=ys});
+  all.sort((a,b)=>a-b);if(all.length){lo=all[Math.floor(all.length*0.03)];hi=all[Math.ceil(all.length*0.97)-1]}if(!isFinite(lo)){lo=-1;hi=1}
+  if(o.hole){lo=Math.min(lo,o.hole[1]);hi=Math.max(hi,o.hole[1])}if(o.hline!=null){lo=Math.min(lo,o.hline);hi=Math.max(hi,o.hline)}lo=Math.min(lo,0);hi=Math.max(hi,0);if(hi-lo<1e-9){hi+=1;lo-=1}const pd=(hi-lo)*0.15;lo-=pd;hi+=pd;
+  const sx=w/(o.x1-o.x0),sy=h/(hi-lo),s=Math.min(sx,sy)*0+1;
+  const v={cx:(o.x0+o.x1)/2,cy:(lo+hi)/2,s:sx};const T={X:x=>(x-o.x0)*sx,Y:y=>h-(y-lo)*sy};
+  c.fillStyle=C.bg;c.fillRect(0,0,w,h);
+  const stx=msNice(sx),sty=msNice(sy);c.strokeStyle=C.line;c.lineWidth=1;c.beginPath();for(let x=Math.ceil(o.x0/stx)*stx;x<=o.x1;x+=stx){c.moveTo(Math.round(T.X(x))+.5,0);c.lineTo(Math.round(T.X(x))+.5,h)}for(let y=Math.ceil(lo/sty)*sty;y<=hi;y+=sty){c.moveTo(0,Math.round(T.Y(y))+.5);c.lineTo(w,Math.round(T.Y(y))+.5)}c.stroke();
+  c.strokeStyle=C.dim;c.lineWidth=1.3;c.beginPath();c.moveTo(0,T.Y(0));c.lineTo(w,T.Y(0));if(o.x0<0&&o.x1>0){c.moveTo(T.X(0),0);c.lineTo(T.X(0),h)}c.stroke();
+  c.font='600 10px system-ui,sans-serif';c.fillStyle=C.mute;c.textAlign='center';c.textBaseline='top';for(let x=Math.ceil(o.x0/stx)*stx;x<=o.x1;x+=stx){if(Math.abs(x)<stx/2)continue;c.fillText(msTick(x),T.X(x),Math.min(h-12,Math.max(2,T.Y(0)+3)))}
+  c.textAlign='left';c.textBaseline='middle';for(let y=Math.ceil(lo/sty)*sty;y<=hi;y+=sty){if(Math.abs(y)<sty/2)continue;c.fillText(msTick(y),Math.max(2,Math.min(w-30,(o.x0<0&&o.x1>0?T.X(0):0)+4)),T.Y(y))}
+  if(o.shade){const S=o.shade;c.fillStyle=MS_COLORS[1];c.globalAlpha=.2;c.beginPath();c.moveTo(T.X(S.a),T.Y(0));for(let i=0;i<=200;i++){const x=S.a+(S.b-S.a)*i/200,y=S.f(x);c.lineTo(T.X(x),T.Y(isFinite(y)?Math.max(lo,Math.min(hi,y)):0))}c.lineTo(T.X(S.b),T.Y(0));c.closePath();c.fill();c.globalAlpha=1;
+    c.strokeStyle=C.mute;c.setLineDash([4,4]);c.beginPath();[S.a,S.b].forEach(x=>{c.moveTo(T.X(x),0);c.lineTo(T.X(x),h)});c.stroke();c.setLineDash([])}
+  if(o.vline!=null){c.strokeStyle=C.mute;c.setLineDash([4,4]);c.beginPath();c.moveTo(T.X(o.vline),0);c.lineTo(T.X(o.vline),h);c.stroke();c.setLineDash([])}
+  if(o.hline!=null){c.strokeStyle=MS_COLORS[0];c.setLineDash([6,5]);c.beginPath();c.moveTo(0,T.Y(o.hline));c.lineTo(w,T.Y(o.hline));c.stroke();c.setLineDash([])}
+  o.fs.forEach((F,k)=>{const segs=[];let cur=[];F.ys.forEach((y,i)=>{const x=o.x0+(o.x1-o.x0)*i/N;if(!isFinite(y)||y<lo-(hi-lo)*3||y>hi+(hi-lo)*3){if(cur.length)segs.push(cur);cur=[];return}const p=[T.X(x),T.Y(y)];if(cur.length&&Math.abs(p[1]-cur[cur.length-1][1])>h*0.9){segs.push(cur);cur=[]}cur.push(p)});if(cur.length)segs.push(cur);
+    c.save();c.beginPath();c.rect(0,0,w,h);c.clip();msStroke(c,segs,F.color,2.4,F.dash);c.restore();
+    if(F.lab){c.font='700 11px system-ui,sans-serif';c.fillStyle=F.color;c.textAlign='left';c.textBaseline='top';c.fillText(F.lab,8+k*70,6)}});
+  if(o.hole){const px=T.X(o.hole[0]),py=T.Y(o.hole[1]);c.fillStyle=C.bg;c.strokeStyle=MS_COLORS[0];c.lineWidth=2;c.beginPath();c.arc(px,py,5,0,7);c.fill();c.stroke()}
+  if(o.tan){const t=o.tan;c.strokeStyle=MS_COLORS[4];c.lineWidth=1.8;c.beginPath();c.moveTo(0,T.Y(t.fa+t.m*(o.x0-t.a)));c.lineTo(w,T.Y(t.fa+t.m*(o.x1-t.a)));c.stroke();c.fillStyle=MS_COLORS[4];c.beginPath();c.arc(T.X(t.a),T.Y(t.fa),5,0,7);c.fill();c.font='700 11px system-ui,sans-serif';c.textAlign='right';c.textBaseline='top';c.fillText('接線',w-8,6)}
+}
+
+/* ===== StudyTime 数学シミュレーター : UI (5) 数式キーボード ===== */
+/* k: [表示, 挿入文字, キャレット位置(省略=末尾), 長押し候補[]] */
+const MS_KB_TABS=[['basic','+ − ×÷'],['fx','f(x) e log ln'],['trig','sin cos tan'],['calc','lim dx ∫ Σ ∞']];
+const MS_KB_LEFT={
+  basic:[['(□)','()',1,[['(','('],[')',')'],['|□|','||',1],[',',', ']]],['>','>',null,[['<','<'],['≥','>='],['≤','<='],['=','=']]],
+         ['□/□','()/()',1,[['1/□','1/()',3],['□⁻¹','^(-1)'],['÷','÷']]],['√□','√()',2,[['∛□','∛()',2],['ⁿ√□','nroot(,)',6]]],
+         ['□²','^2',null,[['□³','^3'],['□ⁿ','^()',2],['eˣ','e^()',3],['10ˣ','10^()',4]]],['x','x',null,[['y','y'],['z','z'],['t','t'],['θ','θ'],['k','k'],['a','a'],['r','r'],['n','n']]],
+         ['π','π',null,[['e','e'],['∞','∞'],['°','°']]],['%','/100']],
+  fx:[['eˣ','e^()',3,[['10ˣ','10^()',4],['2ˣ','2^()',3],['exp','exp()',4]]],['ln','ln()',3,[['log','log()',4],['log₂','log_2()',6],['log₁₀','log_10()',7]]],
+      ['logₐ□','log_()()',5],['|□|','||',1],['n!','!'],[',',', '],
+      ['y','y',null,[['z','z'],['x','x'],['r','r']]],['a','a',null,[['b','b'],['c','c'],['k','k'],['p','p'],['q','q'],['m','m'],['n','n']]]],
+  trig:[['sin','sin()',4,[['sin⁻¹','asin()',5],['sinh','sinh()',5]]],['cos','cos()',4,[['cos⁻¹','acos()',5],['cosh','cosh()',5]]],
+        ['tan','tan()',4,[['tan⁻¹','atan()',5],['tanh','tanh()',5]]],['cot','cot()',4,[['sec','sec()',4],['csc','csc()',4]]],
+        ['θ','θ',null,[['t','t'],['x','x']]],['π','π',null,[['π/2','π/2'],['π/3','π/3'],['π/4','π/4'],['π/6','π/6']]],['°','°'],['sin²','sin()^2',4,[['cos²','cos()^2',4],['tan²','tan()^2',4]]]],
+  calc:[['lim','lim(,)',4,[['lim→∞','lim(,∞)',4]]],['d/dx','diff()',5],['∫','integral(,,)',9,[['∫₀¹','integral(,0,1)',9]]],['Σ','sum(,1,)',4,[['Σ∞','sum(,1,∞)',4]]],
+        ['∞','∞'],['ₙCᵣ','C',null,[['ₙPᵣ','P'],['ₙHᵣ','H'],['n!','!']]],[',',', '],['k','k',null,[['x','x'],['n','n']]]]
+};
+const MS_KB_PAD=[['7'],['8'],['9'],['÷','÷'],['4'],['5'],['6'],['×','×'],['1'],['2'],['3'],['−','-'],['0'],['.'],['=','='],['+','+']];
+let msKbEl=null,msKbLP=null,msKbPop=null,msKbHover=null;
+function msKbEnsure(){
+  if(msKbEl&&document.body.contains(msKbEl))return;
+  msKbEl=document.createElement('div');msKbEl.className='ms-kb';msKbEl.id='ms-kb';msKbEl.setAttribute('aria-hidden','true');document.body.appendChild(msKbEl);
+  msKbEl.addEventListener('pointerdown',msKbDown);msKbEl.addEventListener('pointermove',msKbMove);msKbEl.addEventListener('pointerup',msKbUp);msKbEl.addEventListener('pointercancel',msKbCancel);
+  msKbEl.addEventListener('contextmenu',e=>e.preventDefault());
+  msKbRender();
+}
+function msKbRender(){
+  if(!msKbEl)return;const tab=MS.kbTab||'basic',L=MS_KB_LEFT[tab]||MS_KB_LEFT.basic;
+  const key=(k,cls,idx)=>'<button class="ms-k '+cls+(k[3]?' alt':'')+'" data-k="'+idx+'">'+'<span>'+msEsc(k[0])+'</span>'+(k[3]?'<i class="ms-dot"></i>':'')+'</button>';
+  let grid='';for(let r=0;r<4;r++){grid+=key(L[r*2],'fn','L'+(r*2))+key(L[r*2+1],'fn','L'+(r*2+1));for(let c=0;c<4;c++){const p=MS_KB_PAD[r*4+c];grid+=key(p,/[0-9.]/.test(p[0])?'num':'op','P'+(r*4+c))}}
+  msKbEl.innerHTML='<div class="ms-kb-top"><button data-a="abc">abc</button><button data-a="left" aria-label="左へ">←</button><button data-a="right" aria-label="右へ">→</button><button data-a="enter" aria-label="決定">↵</button><button data-a="bs" aria-label="1文字削除">⌫</button><button data-a="close" aria-label="キーボードを閉じる">⌄</button></div>'+
+    '<div class="ms-kb-tabs">'+MS_KB_TABS.map(t=>'<button data-t="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div>'+
+    '<div class="ms-kb-grid">'+grid+'</div>';
+}
+function msKbKey(id){if(!id)return null;const tab=MS.kbTab||'basic';return id[0]==='L'?MS_KB_LEFT[tab][+id.slice(1)]:MS_KB_PAD[+id.slice(1)]}
+function msKbOpen(){msKbEnsure();if(!msKbEl.classList.contains('show')){msKbEl.classList.add('show');document.body.classList.add('ms-kb-on')}
+  if(msActive)setTimeout(()=>{if(!msActive)return;const r=msActive.getBoundingClientRect(),kb=msKbEl.getBoundingClientRect();if(r.bottom>kb.top-8||r.top<60)msActive.scrollIntoView({block:'center',behavior:'smooth'})},40)}
+function msKbClose(){if(msKbEl){msKbEl.classList.remove('show')}document.body.classList.remove('ms-kb-on');msPopClose();if(msActive){try{msActive.blur()}catch(e){}}msActive=null}
+function msBlur(){if(msActive)msKbClose()}
+function msFocus(inp){msActive=inp;inp.setAttribute('inputmode','none');inp.focus({preventScroll:true});const n=inp.value.length;try{inp.setSelectionRange(n,n)}catch(e){}msKbOpen()}
+function msKbDown(e){
+  e.preventDefault();
+  const tb=e.target.closest('[data-t]');if(tb){MS.kbTab=tb.dataset.t;msStore();msKbRender();return}
+  const ab=e.target.closest('[data-a]');if(ab){msKbAction(ab.dataset.a,ab);return}
+  const po=e.target.closest('.ms-pop-o');if(po){msKbHover=po;return}
+  const kb=e.target.closest('.ms-k');if(!kb)return;msPopClose();
+  kb.classList.add('press');const k=msKbKey(kb.dataset.k);
+  msKbLP={el:kb,k,fired:false,id:e.pointerId,t:setTimeout(()=>{if(!msKbLP||!k[3])return;msKbLP.fired=true;msPopOpen(kb,k)},360)};
+  try{msKbEl.setPointerCapture(e.pointerId)}catch(_){}
+}
+function msKbMove(e){
+  if(!msKbPop)return;const el=document.elementFromPoint(e.clientX,e.clientY),o=el&&el.closest?el.closest('.ms-pop-o'):null;
+  if(o!==msKbHover){if(msKbHover)msKbHover.classList.remove('hov');msKbHover=o;if(o)o.classList.add('hov')}
+}
+function msKbUp(e){
+  const lp=msKbLP;msKbLP=null;
+  if(lp){clearTimeout(lp.t);lp.el.classList.remove('press');
+    if(!lp.fired){msIns(lp.k[1],lp.k[2]);return}
+    if(msKbHover){const o=msKbHover;msPopPick(o);return}
+    return}
+  if(msKbPop&&msKbHover){msPopPick(msKbHover)}
+}
+function msKbCancel(){if(msKbLP){clearTimeout(msKbLP.t);msKbLP.el.classList.remove('press');msKbLP=null}}
+function msPopOpen(kb,k){
+  msPopClose();const p=document.createElement('div');p.className='ms-pop';
+  p.innerHTML='<div class="ms-pop-o main" data-i="-1">'+msEsc(k[0])+'</div>'+k[3].map((o,i)=>'<div class="ms-pop-o" data-i="'+i+'">'+msEsc(o[0])+'</div>').join('');
+  msKbEl.appendChild(p);const r=kb.getBoundingClientRect(),kr=msKbEl.getBoundingClientRect();const pw=p.offsetWidth;
+  let left=r.left-kr.left+r.width/2-pw/2;left=Math.max(6,Math.min(kr.width-pw-6,left));p.style.left=left+'px';p.style.top=(r.top-kr.top-p.offsetHeight-6)+'px';
+  p._k=k;msKbPop=p;msKbHover=null;if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
+}
+function msPopPick(o){const k=msKbPop&&msKbPop._k;if(!k)return;const i=+o.dataset.i;if(i<0)msIns(k[1],k[2]);else{const a=k[3][i];msIns(a[1],a[2])}msPopClose()}
+function msPopClose(){if(msKbPop){msKbPop.remove();msKbPop=null}msKbHover=null}
+function msIns(txt,caret){
+  const t=msActive;if(!t||!document.body.contains(t))return;
+  const s=t.selectionStart!=null?t.selectionStart:t.value.length,e2=t.selectionEnd!=null?t.selectionEnd:s;
+  let ins=txt;const sel=t.value.slice(s,e2);
+  if(sel&&/\(\)/.test(txt)){const k=caret!=null?caret:ins.length;ins=txt.slice(0,k)+sel+txt.slice(k);caret=k+sel.length+1}
+  t.value=t.value.slice(0,s)+ins+t.value.slice(e2);const pos=s+(caret!=null?caret:ins.length);
+  try{t.setSelectionRange(pos,pos)}catch(_){}
+  msOnInput(t);
+}
+function msKbAction(a,btn){
+  const t=msActive;
+  if(a==='close'){msKbClose();return}
+  if(a==='abc'){if(!t)return;const n=t;n.setAttribute('inputmode','text');msKbEl.classList.remove('show');document.body.classList.remove('ms-kb-on');n.blur();setTimeout(()=>{n.focus();n.addEventListener('blur',function f(){n.setAttribute('inputmode','none');n.removeEventListener('blur',f)})},30);return}
+  if(!t)return;const s=t.selectionStart,e2=t.selectionEnd;
+  if(a==='left'){const p=Math.max(0,(s===e2?s-1:s));t.setSelectionRange(p,p);return}
+  if(a==='right'){const p=Math.min(t.value.length,(s===e2?e2+1:e2));t.setSelectionRange(p,p);return}
+  if(a==='bs'){if(s!==e2){t.value=t.value.slice(0,s)+t.value.slice(e2);t.setSelectionRange(s,s)}else if(s>0){const pair=t.value.slice(s-1,s+1);const dl=(pair==='()'||pair==='||')?1:0;t.value=t.value.slice(0,s-1)+t.value.slice(s+dl);t.setSelectionRange(s-1,s-1)}msOnInput(t);return}
+  if(a==='enter')msKbEnter();
+}
+function msKbEnter(){
+  const t=msActive;if(!t)return;const b=t.dataset.bind||'';
+  if(b.startsWith('expr:')){const L=msGList(),i=L.findIndex(x=>x.id===b.slice(5));if(i===L.length-1&&t.value.trim())msGAdd();else{const nx=L[i+1];const inp=nx&&document.querySelector('.ms-in[data-bind="expr:'+nx.id+'"]');if(inp)msFocus(inp);else msKbClose()}return}
+  if(b==='calc.ev'){msHistAdd();return}
+  const all=[...document.querySelectorAll('#deck-pane .ms-in')],j=all.indexOf(t);if(j>=0&&j<all.length-1){msFocus(all[j+1]);return}
+  msKbClose();
+}
+document.addEventListener('pointerdown',e=>{if(!msActive)return;const t=e.target;if(t.closest&&(t.closest('.ms-kb')||t.closest('.ms-in')))return;if(t.closest&&t.closest('#deck-view'))msKbClose()},true);
+
+</script>
 </body></html>
