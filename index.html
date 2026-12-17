@@ -1035,7 +1035,7 @@ function loadGameFont(){}
 </style>
 <button class="btn" style="position:relative;width:100%;margin-top:20px;padding:18px 0 16px;border-radius:13px;border:1px solid #ff2f6b;background:radial-gradient(130% 180% at 50% 0%,#2a0713 0%,#12030a 58%,#080104 100%);color:#ffdbe4;font-size:15px;letter-spacing:.24em;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;overflow:hidden;text-shadow:0 0 10px rgba(255,47,107,.85);box-shadow:0 0 0 1px rgba(255,47,107,.25);animation:neonPulse 2.4s ease-in-out infinite" onclick="location.href='over.html'"><span style="position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:repeating-linear-gradient(112deg,rgba(255,47,107,.10) 0 9px,transparent 9px 18px);animation:neonScan 3.6s linear infinite"></span><span style="display:block;font-size:9.5px;letter-spacing:.34em;color:#ff5c86;margin-bottom:6px;text-shadow:0 0 12px rgba(255,47,107,.9)">RESTRICTED MODE</span>STUDY OVER</button>
 
-    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.32 · ローカル保存＋GitHub自動バックアップ</div>
+    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.33 · ローカル保存＋GitHub自動バックアップ</div>
   </div>
 
   <!-- ================= DESIGN ================= -->
@@ -6323,6 +6323,7 @@ function chemEncHTML(kind){
 .ms-tbl tr:last-child td{border-bottom:0;color:var(--accent)}
 .ms-mini-w{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);height:220px;overflow:hidden;position:relative}
 #ms-mini{width:100%;height:100%;display:block}
+.ms-mini-tip{position:absolute;right:6px;bottom:6px;font-size:10px;font-weight:600;color:var(--text-mute);background:var(--bg-elev-2);border:1px solid var(--line);border-radius:7px;padding:2px 7px;pointer-events:none;opacity:.9}
 .ms-histadd{align-self:flex-start}
 .ms-hist{background:var(--bg-elev);border:1px solid var(--line);border-radius:var(--ms-r);padding:12px;display:flex;flex-direction:column;gap:4px}
 .ms-hist button{display:flex;justify-content:space-between;align-items:center;gap:10px;border:0;background:var(--bg-elev-2);color:var(--text);border-radius:9px;padding:8px 10px;cursor:pointer;font-size:14px;overflow:hidden}
@@ -6381,7 +6382,14 @@ body.ms-kb-on .ms-kbpad{height:min(52vh,370px)}
 .ms-pop-o{min-width:46px;height:46px;display:grid;place-items:center;padding:0 8px;border-radius:9px;font:500 18px "Times New Roman","Noto Serif JP",serif;color:var(--text);cursor:pointer;white-space:nowrap}
 .ms-pop-o.main{color:var(--text-mute)}
 .ms-pop-o.hov,.ms-pop-o:active{background:var(--accent);color:var(--on-accent)}
-@media (min-width:760px){.ms-stage{height:min(62vh,520px)}.ms-kb{border-radius:16px 16px 0 0;border:1px solid var(--line)}}
+.ms-circle-l{display:grid;gap:10px}
+.ms-ode-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:var(--bg-elev)}
+.ms-ode-row .ms-fw{flex:1;min-width:150px}
+.ms-ode-eq{font:italic 700 17px "Times New Roman",serif;color:var(--text);padding-top:8px}
+.ms-ode-iv{display:flex;gap:6px;align-items:flex-end}
+.ms-ode-iv label{font-size:11px;color:var(--text-mute);display:block;margin-bottom:2px}
+.ms-ode-iv .ms-fw{width:70px;flex:none}
+@media (min-width:760px){.ms-circle-l{grid-template-columns:1fr 1fr}.ms-stage{height:min(62vh,520px)}.ms-kb{border-radius:16px 16px 0 0;border:1px solid var(--line)}}
 @media (max-width:380px){.ms-k{min-height:48px}.ms-kb-tabs button{font-size:10.5px}.ms-cg2{grid-template-columns:1fr}}
 
 </style>
@@ -6952,7 +6960,10 @@ const MS_DEF={mode:'graph',dim:2,vdim:2,kbTab:'basic',
   vecs2:[{id:'v1',name:'a',src:'(3, 1)',start:'',color:MS_COLORS[0],on:true},{id:'v2',name:'b',src:'(1, 2)',start:'',color:MS_COLORS[1],on:true}],
   vecs3:[{id:'w1',name:'a',src:'(2, 1, 0)',start:'',color:MS_COLORS[0],on:true},{id:'w2',name:'b',src:'(0, 1, 2)',start:'',color:MS_COLORS[1],on:true}],
   vv2:{cx:1.5,cy:1,s:44},vv3:{yaw:-0.62,pitch:0.42,zoom:1.15,R:4},vsel:['v1','v2'],vsel3:['w1','w2'],vfocus:'angle',
-  calc:{tab:'eval',ev:'5C2+√2×√8',lf:'sin(x)/x',la:'0',ldir:'both',df:'x^3-3x',dx:'2',inf:'x^2-2x',ia:'0',ib:'3',sf:'1/k^2',sa:'1',sb:'∞',cn:'5',cr:'2',hist:[]}};
+  calc:{tab:'eval',ev:'5C2+√2×√8',lf:'sin(x)/x',la:'0',ldir:'both',df:'x^3-3x',dx:'2',inf:'x^2-2x',ia:'0',ib:'3',sf:'1/k^2',sa:'1',sb:'∞',cn:'5',cr:'2',hist:[]},
+  ode:{f:'x - y',x0:'0',y0:'1'},vode:{cx:0,cy:0,s:36},
+  circle:{th:Math.PI/3},
+  tan3:{f:'(x^2+y^2)/4',a:'0.8',b:'0.6',color:'#2f7ae5'},vt3:{yaw:-0.62,pitch:0.42,zoom:1,R:5}};
 let MS=null,msPV={},msCache={},msDirty=false,msAnim=null,msRO=null,msActive=null,msTrace=null,msSaveT=null,msLastPlots=[],msLastSpecial=[],msVDrag=null;
 function msLoad(){
   if(MS)return MS;
@@ -7035,7 +7046,7 @@ function msEnsureParam(n){if(!MS.params[n]){MS.params[n]={v:1,min:-5,max:5,step:
 function msUsedParams(){
   const out=[],seen=new Set(),add=l=>(l||[]).forEach(n=>{if(!seen.has(n)&&n!=='e'){seen.add(n);out.push(n)}});
   if(MS.mode==='graph'){const defd=new Set();msGList().forEach(it=>{const a=msGetA(it,MS.dim);if(a.kind==='paramdef')defd.add(a.name)});msGList().forEach(it=>{const a=msGetA(it,MS.dim);if(a.kind!=='paramdef')add((a.params||[]).filter(n=>!defd.has(n)))})}
-  else if(MS.mode==='vec')add(msVecResolve().params);
+  else if(MS.mode==='vec')add(msVecResolve().params);else if(MS.mode==='ode')add(msODEParams());
   return out;
 }
 function msSyncParams(){if(!MS)return;msGList().forEach(it=>{const c=msCache[it.id+'|'+MS.dim];if(c&&c.a.kind==='paramdef'&&isFinite(c.a.val)){msEnsureParam(c.a.name);const p=MS.params[c.a.name];p.v=c.a.val;msPV[c.a.name]=c.a.val;if(c.a.val>p.max)p.max=Math.ceil(c.a.val);if(c.a.val<p.min)p.min=Math.floor(c.a.val)}})}
@@ -7370,38 +7381,49 @@ function msVecInfoRender(){
 
 /* ===== StudyTime 数学シミュレーター : UI (3) 画面・入力・パラメータ ===== */
 function msReq(){if(msDirty)return;msDirty=true;requestAnimationFrame(()=>{msDirty=false;try{msDraw()}catch(e){console.error(e)}})}
-function msDraw(){if(!MS)return;if(MS.mode==='graph'){if(MS.dim===3)msDrawGraph3();else msDrawGraph2()}else if(MS.mode==='vec')msDrawVec()}
-const MS_MODES=[['graph','グラフ'],['vec','ベクトル'],['calc','計算']];
+function msDraw(){if(!MS)return;if(MS.mode==='graph'){if(MS.dim===3)msDrawGraph3();else msDrawGraph2()}else if(MS.mode==='vec')msDrawVec();else if(MS.mode==='ode')msODEDraw();else if(MS.mode==='circle')msCircleDraw();else if(MS.mode==='tan3')msTanSurf()}
+const MS_MODES=[['graph','グラフ'],['vec','ベクトル'],['calc','計算'],['ode','微分方程式'],['circle','単位円'],['tan3','接平面']];
 function msPane(){
   msLoad();const m=MS.mode;
   const modes='<div class="ms-modes">'+MS_MODES.map(x=>'<button class="'+(m===x[0]?'on':'')+'" onclick="msSetMode(\''+x[0]+'\')">'+x[1]+'</button>').join('')+'</div>';
   if(m==='calc')return '<div class="ms" data-mode="calc">'+modes+msCalcHTML()+'<div class="ms-kbpad"></div></div>';
+  if(m==='ode')return '<div class="ms" data-mode="ode">'+modes+
+    '<div class="ms-stage"><canvas id="ms-cv"></canvas><div class="ms-st-top"><div></div><div class="ms-zoom"><button onclick="msZoomBtn(1.35)" aria-label="拡大">＋</button><button onclick="msZoomBtn(1/1.35)" aria-label="縮小">−</button><button onclick="msHome()" aria-label="初期表示">⌂</button></div></div><div class="ms-coord" id="ms-coord"></div></div>'+
+    '<div class="ms-list" id="ms-list"></div><div class="ms-params" id="ms-params"></div><div class="ms-kbpad"></div></div>';
+  if(m==='circle')return '<div class="ms" data-mode="circle">'+modes+
+    '<div class="ms-stage"><canvas id="ms-cv"></canvas><div class="ms-coord" id="ms-coord"></div></div>'+
+    '<div class="ms-vinfo" id="ms-vinfo"></div><div class="ms-list" id="ms-list"></div><div class="ms-kbpad"></div></div>';
+  if(m==='tan3')return '<div class="ms" data-mode="tan3">'+modes+
+    '<div class="ms-stage"><canvas id="ms-cv"></canvas><div class="ms-st-top"><div></div><div class="ms-zoom"><button onclick="msZoomBtn(1.35)" aria-label="拡大">＋</button><button onclick="msZoomBtn(1/1.35)" aria-label="縮小">−</button><button onclick="msHome()" aria-label="初期表示">⌂</button></div></div><div class="ms-coord" id="ms-coord"></div></div>'+
+    '<div class="ms-vinfo" id="ms-vinfo"></div><div class="ms-list" id="ms-list"></div><div class="ms-kbpad"></div></div>';
   const dv=m==='graph'?MS.dim:MS.vdim;
   return '<div class="ms" data-mode="'+m+'">'+modes+
     '<div class="ms-stage"><canvas id="ms-cv"></canvas>'+
       '<div class="ms-st-top"><div class="ms-dim"><button class="'+(dv===2?'on':'')+'" onclick="msSetDim(2)">2D<small> x·y</small></button><button class="'+(dv===3?'on':'')+'" onclick="msSetDim(3)">3D<small> x·y·z</small></button></div>'+
       '<div class="ms-zoom"><button onclick="msZoomBtn(1.35)" aria-label="拡大">＋</button><button onclick="msZoomBtn(1/1.35)" aria-label="縮小">−</button><button onclick="msHome()" aria-label="初期表示">⌂</button></div></div>'+
       '<div class="ms-coord" id="ms-coord"></div></div>'+
-    (m==='vec'?'<div class="ms-vinfo" id="ms-vinfo"></div>':'')+
+    ((m==='vec'||m==='circle'||m==='tan3')?'<div class="ms-vinfo" id="ms-vinfo"></div>':'')+
     '<div class="ms-list" id="ms-list"></div><div class="ms-params" id="ms-params"></div><div class="ms-ex" id="ms-ex"></div><div class="ms-kbpad"></div></div>';
 }
 function msBuild(){
   msLoad();const pane=document.getElementById('deck-pane');if(!pane)return;
   const cv=document.getElementById('ms-cv');
-  if(cv){
-    const is3=()=>MS.mode==='graph'?MS.dim===3:MS.vdim===3;
+  if(cv){    const is3=()=>MS.mode==='graph'?MS.dim===3:MS.vdim===3;
     msGest(cv,{
-      down:(x,y)=>MS.mode==='graph'?(!is3()&&msGraphDown(x,y)):msVecDown(x,y),
-      move:(x,y)=>MS.mode==='graph'?msGraphMove(x,y):msVecMove(x,y),
-      up:()=>{msVDrag=null},
-      pan:(dx,dy)=>{if(is3()){const v=MS.mode==='graph'?MS.v3:MS.vv3;v.yaw-=dx*0.01;v.pitch=Math.max(-1.5,Math.min(1.5,v.pitch+dy*0.01))}else{const v=MS.mode==='graph'?MS.v2:MS.vv2;v.cx-=dx/v.s;v.cy+=dy/v.s}msStore();msReq()},
-      zoom:(f,x,y)=>{if(is3()){const v=MS.mode==='graph'?MS.v3:MS.vv3;v.zoom=Math.max(.25,Math.min(6,v.zoom*f))}else{const r=cv.getBoundingClientRect();msZoom2(MS.mode==='graph'?MS.v2:MS.vv2,f,x,y,r.width,r.height)}msStore();msReq()},
-      tap:(x,y)=>{msBlur();if(MS.mode==='graph'){if(!is3())msGraphTap(x,y)}else msVecTap(x,y)}
+      down:(x,y)=>MS.mode==='graph'?(!is3()&&msGraphDown(x,y)):MS.mode==='ode'?msODEDown(x,y):MS.mode==='circle'?msCircleDown(x,y):msVecDown(x,y),
+      move:(x,y)=>MS.mode==='graph'?msGraphMove(x,y):MS.mode==='ode'?msODEMove(x,y):MS.mode==='circle'?msCircleMove(x,y):msVecMove(x,y),
+      up:()=>{msVDrag=null;msODEDrag=false;msCircleDrag=false},
+      pan:(dx,dy)=>{if(MS.mode==='ode'){const v=MS.vode;v.cx-=dx/v.s;v.cy+=dy/v.s}else if(MS.mode==='tan3'||is3()){const v=MS.mode==='tan3'?MS.vt3:MS.mode==='graph'?MS.v3:MS.vv3;v.yaw-=dx*0.01;v.pitch=Math.max(-1.5,Math.min(1.5,v.pitch+dy*0.01))}else{const v=MS.mode==='graph'?MS.v2:MS.vv2;v.cx-=dx/v.s;v.cy+=dy/v.s}msStore();msReq()},
+      zoom:(f,x,y)=>{if(MS.mode==='ode'){const r=cv.getBoundingClientRect();msZoom2(MS.vode,f,x,y,r.width,r.height)}else if(MS.mode==='tan3'||is3()){const v=MS.mode==='tan3'?MS.vt3:MS.mode==='graph'?MS.v3:MS.vv3;v.zoom=Math.max(.25,Math.min(6,v.zoom*f))}else{const r=cv.getBoundingClientRect();msZoom2(MS.mode==='graph'?MS.v2:MS.vv2,f,x,y,r.width,r.height)}msStore();msReq()},
+      tap:(x,y)=>{msBlur();if(MS.mode==='graph'){if(!is3())msGraphTap(x,y)}else if(MS.mode==='vec')msVecTap(x,y)}
     });
     if(msRO)msRO.disconnect();if(window.ResizeObserver){msRO=new ResizeObserver(()=>msReq());msRO.observe(cv)}
   }
   if(MS.mode==='graph'){msGraphRows();msParamsRender();msExRender()}
   else if(MS.mode==='vec'){msVecRows();msParamsRender();msVecInfoRender();msExRender()}
+  else if(MS.mode==='ode'){msOdeRows();msParamsRender();msReq()}
+  else if(MS.mode==='circle'){msCircleRows();msCircleInfo()}
+  else if(MS.mode==='tan3'){msTanRows();msTanInfo()}
   else{pane.querySelectorAll('.ms-in').forEach(msPreview);msCalcUpdate()}
   msBindPane(pane);msKbEnsure();msReq();
 }
@@ -7415,8 +7437,8 @@ function msSetMode(m){msLoad();if(MS.mode===m)return;MS.mode=m;msTrace=null;msAn
 function msSetDim(d){if(MS.mode==='graph')MS.dim=d;else MS.vdim=d;msTrace=null;msStore();msKbClose();renderDeck()}
 function msIs3(){return MS.mode==='graph'?MS.dim===3:MS.vdim===3}
 function msZoomBtn(f){const cv=document.getElementById('ms-cv');if(!cv)return;const r=cv.getBoundingClientRect();
-  if(msIs3()){const v=MS.mode==='graph'?MS.v3:MS.vv3;v.zoom=Math.max(.25,Math.min(6,v.zoom*f))}else msZoom2(MS.mode==='graph'?MS.v2:MS.vv2,f,r.width/2,r.height/2,r.width,r.height);msStore();msReq()}
-function msHome(){const d=JSON.parse(JSON.stringify(MS_DEF));if(MS.mode==='graph'){if(MS.dim===3)MS.v3=d.v3;else MS.v2=d.v2}else{if(MS.vdim===3)MS.vv3=d.vv3;else MS.vv2=d.vv2}msStore();msReq()}
+  if(MS.mode==='ode')msZoom2(MS.vode,f,r.width/2,r.height/2,r.width,r.height);else if(MS.mode==='tan3'||msIs3()){const v=MS.mode==='tan3'?MS.vt3:MS.mode==='graph'?MS.v3:MS.vv3;v.zoom=Math.max(.25,Math.min(6,v.zoom*f))}else msZoom2(MS.mode==='graph'?MS.v2:MS.vv2,f,r.width/2,r.height/2,r.width,r.height);msStore();msReq()}
+function msHome(){const d=JSON.parse(JSON.stringify(MS_DEF));if(MS.mode==='graph'){if(MS.dim===3)MS.v3=d.v3;else MS.v2=d.v2}else if(MS.mode==='ode')MS.vode=d.vode;else if(MS.mode==='tan3')MS.vt3=d.vt3;else{if(MS.vdim===3)MS.vv3=d.vv3;else MS.vv2=d.vv2}msStore();msReq()}
 function msFieldH(bind,val,ph){return '<div class="ms-fw"><input class="ms-in" data-bind="'+bind+'" value="'+msEsc(val)+'" placeholder="'+msEsc(ph)+'" inputmode="none" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="ms-pv"></div></div>'}
 function msPrettyH(src){try{return MSE.html(MSE.parse(msPrep(src)))}catch(e){return msEsc(src)}}
 
@@ -7485,6 +7507,8 @@ function msOnInput(t){
   if(b.startsWith('expr:')){const it=msGList().find(x=>x.id===b.slice(5));if(it){it.src=v;msGetA(it,MS.dim);if(msTrace&&msTrace.id===it.id)msTrace=null;msParamsRender();msReq()}}
   else if(b.startsWith('vec:')){const it=msVList().find(x=>x.id===b.slice(4));if(it){it.src=v;msParamsRender();msVecInfoRender();msVecPvAll();msReq()}}
   else if(b.startsWith('vst:')){const it=msVList().find(x=>x.id===b.slice(4));if(it){it.start=v;msVecInfoRender();msReq()}}
+  else if(b.startsWith('ode.')){const k=b.slice(4);if(k==='f'){MS.ode.f=v;msParamsRender()}else MS.ode[k]=v;msReq()}
+  else if(b.startsWith('tan3.')){MS.tan3[b.slice(5)]=v;msTanInfo();msReq()}
   else if(b.startsWith('calc.')){MS.calc[b.slice(5)]=v;msCalcUpdate()}
   msPreview(t);msStore();
 }
@@ -7558,7 +7582,7 @@ function msCalcUpdate(){
       const mt=Math.abs(m)<1e-12?'':(Math.abs(m-1)<1e-12?'':Math.abs(m+1)<1e-12?'−':msNum(m))+'<i class="mx-v">x</i>';
       const bt=Math.abs(b)<1e-12?(mt?'':'0'):(mt?(b>0?' + ':' − ')+msNum(Math.abs(b)):msNum(b));
       h+='<div class="ms-lr"><div><i class="mx-v">f</i>('+msNum(a)+')<b class="mx">'+msNum(fa)+'</b></div><div><i class="mx-v">f</i> ′('+msNum(a)+')（接線の傾き）<b class="mx">'+msNum(m)+'</b></div></div>'+msRes('<i class="mx-v">x</i> = '+msNum(a)+' における接線','<i class="mx-v">y</i> = '+mt+bt)}}
-    mini={fs:[{f,color:MS_COLORS[1],lab:'f(x)'},{f:g,color:MS_COLORS[0],lab:'f′(x)',dash:[6,5]}],x0:isFinite(a)?a-4:-4,x1:isFinite(a)?a+4:4,tan}}
+    mini={fs:[{f,color:MS_COLORS[1],lab:'f(x)'},{f:g,color:MS_COLORS[0],lab:'f′(x)',dash:[6,5]}],x0:isFinite(a)?a-4:-4,x1:isFinite(a)?a+4:4,tan};mini.tfng=g}
   else if(c.tab==='int'){const ast=MSE.parse(msPrep(c.inf));msNoOther(ast,'x');
     const f=MSE.makeFn(ast,['x'],{}),F=MSE.integSym(ast,'x');
     h=msRes('不定積分 ∫ '+MSE.html(ast)+' d<i class="mx-v">x</i> =',F?MSE.html(F)+' + <i class="mx-v">C</i>':'<span class="ms-na">基本形では表せません（定積分は数値で計算できます）</span>');
@@ -7569,7 +7593,7 @@ function msCalcUpdate(){
       h+=msRes('<span class="mx-big">∫</span><span class="mx-lim"><span>'+msBH(b)+'</span><span>'+msBH(a)+'</span></span>'+MSE.html(ast)+' d<i class="mx-v">x</i> =','<span class="ms-big">'+(ok?msValH(Math.abs(v)<1e-12?0:v):'<span class="ms-na">発散するか、計算できません</span>')+'</span>',sub);
       if(ok&&isFinite(a)&&isFinite(b)){const ar=msAbsArea(f,a,b);if(Math.abs(ar-Math.abs(v))>1e-7)h+=msRes('x軸とで囲まれた面積 ∫|f(x)|dx',msValH(ar),'x軸より下の部分は、定積分ではマイナスとして数えられます')}
       const lo=isFinite(a)?a:(isFinite(b)?b-10:-10),hi=isFinite(b)?b:lo+10,pad=Math.abs(hi-lo)*0.3+0.5;
-      mini={fs:[{f,color:MS_COLORS[1]}],x0:Math.min(lo,hi)-pad,x1:Math.max(lo,hi)+pad,shade:{a:Math.min(lo,hi),b:Math.max(lo,hi),f}}}
+      mini={fs:[{f,color:MS_COLORS[1]}],x0:Math.min(lo,hi)-pad,x1:Math.max(lo,hi)+pad,shade:{a:Math.min(lo,hi),b:Math.max(lo,hi),f}};mini.ivf=f;mini.ia=Math.min(lo,hi)}
     else mini={fs:[{f,color:MS_COLORS[1],lab:'f(x)'}].concat(F?[{f:MSE.makeFn(F,['x'],{}),color:MS_COLORS[2],lab:'F(x)（C=0）',dash:[6,5]}]:[]),x0:-4,x1:4}}
   else if(c.tab==='sum'){const ast=MSE.parse(msPrep(c.sf));msNoOther(ast,'k');
     const f=MSE.makeFn(ast,['k'],{}),a=msBound(c.sa),b=msBound(c.sb);if(!isFinite(a)||isNaN(b))throw MSE.MErr('k の範囲を入力してください');if(b<a)throw MSE.MErr('終わりの値は始めの値以上にしてください');
@@ -7592,7 +7616,7 @@ function msCalcUpdate(){
     if(n<=14){let tri='';for(let i=0;i<=n;i++){let row='';for(let j=0;j<=i;j++){const on=i===n&&j===r;row+='<span class="'+(on?'on':i===n?'cur':'')+'">'+F.C(i,j)+'</span>'}tri+='<div>'+row+'</div>'}
       h+='<div class="ms-pascal"><div class="ms-lh">パスカルの三角形 <small>'+n+' 段目の左から '+r+' 番目（0 から数える）が <sub>'+n+'</sub>C<sub>'+r+'</sub></small></div><div class="ms-tri">'+tri+'</div></div>'}}
   }catch(e){h='<div class="ms-cerr">'+msEsc(e&&e.msim?e.message:'式を解釈できません')+'</div>'}
-  if(mini)h+='<div class="ms-mini-w"><canvas id="ms-mini"></canvas></div>';
+  if(mini){mini.link=1;mini.tab=c.tab;h+='<div class="ms-mini-w"><canvas id="ms-mini"></canvas><div class="ms-mini-tip">グラフをなぞると座標を読めます</div></div>'}
   el.innerHTML=h;
   if(mini){const cv=document.getElementById('ms-mini');requestAnimationFrame(()=>{try{msMini(cv,mini)}catch(e){console.error(e)}})}
 }
@@ -7600,7 +7624,7 @@ function msAbsArea(f,a,b){if(a>b){const t=a;a=b;b=t}const N=800,cuts=[a];let pv=
   let s=0;for(let i=0;i<cuts.length-1;i++)s+=Math.abs(MSE.integrate(f,cuts[i],cuts[i+1]).v);return s}
 function msHistAdd(){const s=MS.calc.ev.trim();if(!s)return;try{const v=MSE.evalStr(msPrep(s));MS.calc.hist=MS.calc.hist.filter(x=>x.s!==s);MS.calc.hist.push({s,v});if(MS.calc.hist.length>20)MS.calc.hist.shift();msStore();msCalcUpdate()}catch(e){}}
 function msHistUse(i){const x=MS.calc.hist[i];if(!x)return;MS.calc.ev=x.s;const inp=document.querySelector('.ms-in[data-bind="calc.ev"]');if(inp){inp.value=x.s;msPreview(inp)}msStore();msCalcUpdate()}
-function msMini(cv,o){
+function msMini(cv,o,hx){
   if(!cv)return;const{c,w,h}=msFit(cv),C=msCol();
   if(o.bars){const B=o.bars;if(!B.length)return;let lo=Math.min(0,...B.map(b=>b[1])),hi=Math.max(0,...B.map(b=>b[1]));if(o.limit!=null){lo=Math.min(lo,o.limit);hi=Math.max(hi,o.limit)}if(hi===lo)hi=lo+1;const pad=(hi-lo)*0.12;lo-=pad;hi+=pad;
     c.fillStyle=C.bg;c.fillRect(0,0,w,h);const L=36,bw=(w-L-10)/B.length,Y=v=>h-18-(v-lo)/(hi-lo)*(h-30);
@@ -7630,6 +7654,211 @@ function msMini(cv,o){
     if(F.lab){c.font='700 11px system-ui,sans-serif';c.fillStyle=F.color;c.textAlign='left';c.textBaseline='top';c.fillText(F.lab,8+k*70,6)}});
   if(o.hole){const px=T.X(o.hole[0]),py=T.Y(o.hole[1]);c.fillStyle=C.bg;c.strokeStyle=MS_COLORS[0];c.lineWidth=2;c.beginPath();c.arc(px,py,5,0,7);c.fill();c.stroke()}
   if(o.tan){const t=o.tan;c.strokeStyle=MS_COLORS[4];c.lineWidth=1.8;c.beginPath();c.moveTo(0,T.Y(t.fa+t.m*(o.x0-t.a)));c.lineTo(w,T.Y(t.fa+t.m*(o.x1-t.a)));c.stroke();c.fillStyle=MS_COLORS[4];c.beginPath();c.arc(T.X(t.a),T.Y(t.fa),5,0,7);c.fill();c.font='700 11px system-ui,sans-serif';c.textAlign='right';c.textBaseline='top';c.fillText('接線',w-8,6)}
+  msMiniLink(cv,o,hx,C,w,h,T,lo,hi);
+}
+function msMiniLink(cv,o,hx,C,w,h,T,lo,hi){
+  if(!o.link)return;
+  if(!cv._msl){cv._msl=1;
+    const mv=e=>{const r=cv.getBoundingClientRect();if(!r.width)return;const fr2=(e.clientX-r.left)/r.width;if(fr2<0||fr2>1)return;const nx=o.x0+(o.x1-o.x0)*fr2;if(Math.abs((cv._msx==null?-1e9:cv._msx)-nx)<(o.x1-o.x0)/400)return;cv._msx=nx;requestAnimationFrame(()=>{try{msMini(cv,o,nx)}catch(_){}})};
+    cv.style.touchAction='pan-y';cv.style.cursor='crosshair';
+    cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}mv(e)});
+    cv.addEventListener('pointermove',mv);
+  }
+  if(hx==null||hx<o.x0||hx>o.x1)return;
+  const px=T.X(hx);
+  c.strokeStyle=C.mute;c.setLineDash([4,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(px,0);c.lineTo(px,h);c.stroke();c.setLineDash([]);
+  const labels=[];
+  o.fs.forEach(F=>{const y=F.f(hx);if(!isFinite(y)||y<lo-(hi-lo)*2||y>hi+(hi-lo)*2)return;const py=T.Y(y);
+    c.fillStyle=F.color;c.beginPath();c.arc(px,py,4.5,0,7);c.fill();c.strokeStyle=C.bg;c.lineWidth=1.6;c.stroke();
+    labels.push((F.lab?F.lab+' = ':'')+msF(hx,2)+', '+msF(y,3))});
+  if(o.tab==='diff'&&o.tfng){const m2=o.tfng(hx),y0=o.fs[0]?o.fs[0].f(hx):NaN;
+    if(isFinite(m2)&&isFinite(y0)){c.strokeStyle=MS_COLORS[4];c.lineWidth=1.6;c.beginPath();c.moveTo(0,T.Y(y0+m2*(o.x0-hx)));c.lineTo(w,T.Y(y0+m2*(o.x1-hx)));c.stroke();labels.push('傾き '+msF(m2,3))}}
+  if(o.tab==='int'&&o.ivf&&o.ia!=null){const a0=Math.min(o.ia,hx),b0=Math.max(o.ia,hx);
+    c.fillStyle=MS_COLORS[1];c.globalAlpha=.2;c.beginPath();c.moveTo(T.X(a0),T.Y(0));
+    for(let i=0;i<=80;i++){const x=a0+(b0-a0)*i/80,y=o.ivf(x);c.lineTo(T.X(x),T.Y(isFinite(y)?Math.max(lo,Math.min(hi,y)):0))}
+    c.lineTo(T.X(b0),T.Y(0));c.closePath();c.fill();c.globalAlpha=1;
+    let s=0;const N2=160,hh=(b0-a0)/N2;if(hh>0)for(let i=0;i<N2;i++){const x=a0+i*hh;const k1=o.ivf(x),k2=o.ivf(x+hh/2),k3=o.ivf(x+hh);s+=(k1+4*k2+k3)*hh/6}
+    labels.push('aからの面積 ≈ '+msF(Math.abs(s),4))}
+  if(labels.length){c.font='700 11px system-ui,sans-serif';
+    const tw=Math.min(w-8,Math.max.apply(null,labels.map(t=>c.measureText(t).width))+14);
+    let bx=Math.min(Math.max(4,px-tw/2),w-tw-4);
+    c.fillStyle=C.bg2;c.strokeStyle=C.strong;c.lineWidth=1.2;msRR(c,bx,4,tw,20+(labels.length-1)*16,7);c.fill();c.stroke();
+    c.fillStyle=C.text;c.textAlign='left';c.textBaseline='middle';
+    labels.forEach((t,i)=>c.fillText(t,bx+7,14.5+i*16))}
+}
+
+/* ===== StudyTime 数学シミュレーター : UI (6) 微分方程式・単位円・接平面 ===== */
+let msODEDrag=false,msCircleDrag=false;
+function msR2(v){return Math.round(v*100)/100}
+/* ---- 微分方程式 y' = f(x, y) ---- */
+function msODEParams(){try{const ast=MSE.parse(msPrep(String(MS.ode&&MS.ode.f||'')));if(ast.k==='rel'||ast.k==='tuple')return[];return[...MSE.freeVars(ast)].filter(v=>v!=='x'&&v!=='y'&&v!=='e')}catch(e){return[]}}
+function msODEf(){try{const s=String(MS.ode.f||'').trim()||'0';const ast=MSE.parse(msPrep(s));if(ast.k==='rel'||ast.k==='tuple')return null;return MSE.makeFn(ast,['x','y'],msPV)}catch(e){return null}}
+function msRK4(f,x,y,h){const k1=f(x,y),k2=f(x+h/2,y+h/2*k1),k3=f(x+h/2,y+h/2*k2),k4=f(x+h,y+h*k3);return[x+h,y+h/6*(k1+2*k2+2*k3+k4)]}
+function msODEDraw(){
+  const cv=document.getElementById('ms-cv');if(!cv)return;const{c,w,h}=msFit(cv),C=msCol(),T=msGrid(c,w,h,MS.vode,C);
+  const ci=document.getElementById('ms-coord');const f=msODEf();
+  if(!f){if(ci)ci.textContent='y′ = f(x, y) の形で入力してください';return}
+  const gw=T.x1-T.x0,gh=T.y1-T.y0,nx=17,ny=Math.max(9,Math.round(nx*h/Math.max(1,w)));
+  c.save();c.strokeStyle=C.accent;c.globalAlpha=.5;c.lineWidth=1.5;
+  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=T.x0+gw*i/nx,y=T.y0+gh*j/ny,m=f(x,y);
+    if(!isFinite(m))continue;const th=Math.atan(m),L=Math.min(gw,gh)/nx*0.42,dx=L*Math.cos(th),dy=L*Math.sin(th);
+    c.beginPath();c.moveTo(T.X(x)-dx,T.Y(y)+dy);c.lineTo(T.X(x)+dx,T.Y(y)-dy);c.stroke()}
+  c.restore();
+  const x0=+MS.ode.x0,y0=+MS.ode.y0;
+  if(!isFinite(x0)||!isFinite(y0)){if(ci)ci.textContent='初期値 x₀, y₀ を数値で入力してください';return}
+  c.strokeStyle=MS_COLORS[0];c.lineWidth=3;c.lineJoin='round';c.lineCap='round';
+  [1,-1].forEach(dir=>{const pts=[[x0,y0]];let x=x0,y=y0;const hh=dir*gw/1400;
+    for(let i=0;i<2600;i++){const r=msRK4(f,x,y,hh);if(!r.every(isFinite)||Math.abs(r[1])>1e7)break;x=r[0];y=r[1];pts.push([x,y]);if(x<T.x0-gw*0.1||x>T.x1+gw*0.1)break}
+    c.beginPath();let pen=false;pts.forEach(p=>{const py=T.Y(p[1]);
+      if(Math.abs(py)>h*4){pen=false;return}
+      const px=T.X(p[0]);if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)});c.stroke()});
+  c.fillStyle=MS_COLORS[0];c.beginPath();c.arc(T.X(x0),T.Y(y0),6.5,0,7);c.fill();c.strokeStyle=C.bg;c.lineWidth=2.2;c.stroke();
+  if(ci)ci.textContent='赤い点（初期値）をドラッグ · ピンチで拡大 · 緑の線＝方向場';
+}
+function msODEDown(px,py){if(MS.mode!=='ode')return false;const cv=document.getElementById('ms-cv');if(!cv)return false;const r=cv.getBoundingClientRect(),T=msV2(MS.vode,r.width,r.height);const x0=+MS.ode.x0,y0=+MS.ode.y0;
+  if(isFinite(x0)&&isFinite(y0)&&Math.hypot(T.X(x0)-px,T.Y(y0)-py)<30){msODEDrag=true;return true}return false}
+function msODEMove(px,py){if(!msODEDrag)return;const cv=document.getElementById('ms-cv');if(!cv)return;const r=cv.getBoundingClientRect(),T=msV2(MS.vode,r.width,r.height);
+  const nx=msR2(T.x(px)),ny=msR2(T.y(py));
+  if(nx!==+MS.ode.x0||ny!==+MS.ode.y0){MS.ode.x0=String(nx);MS.ode.y0=String(ny);msStore();msOdeRows();msReq()}}
+function msOdeRows(){
+  const el=document.getElementById('ms-list');if(!el)return;
+  el.innerHTML='<div class="ms-lh">微分方程式 <small>y′ = f(x, y) の解を表示</small></div>'+
+    '<div class="ms-ode-row"><span class="ms-ode-eq mx">y′ =</span><div class="ms-rin">'+msFieldH('ode.f',MS.ode.f,'例: x − y 、 y 、 sin y')+'</div></div>'+
+    '<div class="ms-ode-row"><span class="ms-ode-eq mx">初期値</span><div class="ms-ode-iv"><div><label>x₀</label>'+msFieldH('ode.x0',MS.ode.x0,'0')+'</div><div><label>y₀</label>'+msFieldH('ode.y0',MS.ode.y0,'1')+'</div></div></div>'+
+    '<div class="ms-tip">緑の短い線は各点での傾き（方向場）。それに従って進む赤い曲線が、初期値 (x₀, y₀) を通る解 y(x) です。グラフ上の赤い点をドラッグして初期値を動かせます。</div>';
+}
+/* ---- 単位円と三角関数 ---- */
+function msCircleSet(v){MS.circle.th=Math.max(0,Math.min(2*Math.PI,+v||0));msStore();
+  const sl=document.querySelector('#ms-list input[type=range]');if(sl&&document.activeElement!==sl)sl.value=MS.circle.th;
+  const tv=document.getElementById('ms-thv');if(tv)tv.textContent=msF(MS.circle.th,2)+' rad';
+  msCircleInfo();msReq()}
+function msCircleNote(th){const T=[[0,'0'],[Math.PI/6,'π/6'],[Math.PI/4,'π/4'],[Math.PI/3,'π/3'],[Math.PI/2,'π/2'],[2*Math.PI/3,'2π/3'],[3*Math.PI/4,'3π/4'],[5*Math.PI/6,'5π/6'],[Math.PI,'π'],[7*Math.PI/6,'7π/6'],[5*Math.PI/4,'5π/4'],[4*Math.PI/3,'4π/3'],[3*Math.PI/2,'3π/2'],[5*Math.PI/3,'5π/3'],[7*Math.PI/4,'7π/4'],[11*Math.PI/6,'11π/6'],[2*Math.PI,'2π']];
+  for(let i=0;i<T.length;i++){if(Math.abs(th-T[i][0])<0.006)return 'θ = '+T[i][1]+'（原点で覚える代表角）'}
+  return '円周上の点 P は (cos θ, sin θ) — 動かして単位円とグラフの対応を確かめましょう'}
+function msCircleInfo(){
+  const el=document.getElementById('ms-vinfo');if(!el)return;const th=MS.circle.th;
+  const s=Math.sin(th),co=Math.cos(th),ta=Math.tan(th);
+  el.innerHTML='<div class="ms-vi-h">θ = '+msF(th,2)+' rad <small>（'+msF(th*180/Math.PI,1)+'°）</small></div>'+
+    '<div class="ms-vi-row"><span>sin θ（赤）</span><b>'+msNum(s)+'</b></div>'+
+    '<div class="ms-vi-row"><span>cos θ（緑）</span><b>'+msNum(co)+'</b></div>'+
+    '<div class="ms-vi-row"><span>tan θ（橙・点線）</span><b>'+(isFinite(ta)?msNum(ta):'cos θ = 0 で定義されない')+'</b></div>'+
+    '<div class="ms-vi-tag">'+msCircleNote(th)+'</div>';
+}
+function msCircleRows(){
+  const el=document.getElementById('ms-list');if(!el)return;const th=MS.circle.th;
+  el.innerHTML='<div class="ms-lh">θ を動かす <small>円上の点 P をドラッグしても動かせます</small></div>'+
+    '<div class="ms-prow"><div class="ms-ptop"><i class="mx-v">θ</i><span>=</span><b id="ms-thv">'+msF(th,2)+' rad</b>'+
+    '<div class="ms-prng"><span style="font-size:11px;color:var(--text-mute);padding:0 8px">0 〜 2π</span></div></div>'+
+    '<input type="range" min="0" max="6.283185307179586" step="0.005" value="'+th+'" oninput="msCircleSet(this.value)"></div>'+
+    '<div class="ms-ex-l">'+[[0,'0'],[Math.PI/6,'π/6'],[Math.PI/4,'π/4'],[Math.PI/3,'π/3'],[Math.PI/2,'π/2'],[2*Math.PI/3,'2π/3'],[3*Math.PI/4,'3π/4'],[Math.PI,'π'],[5*Math.PI/4,'5π/4'],[3*Math.PI/2,'3π/2'],[7*Math.PI/4,'7π/4']].map(p=>'<button onclick="msCircleSet('+p[0]+')">'+p[1]+'</button>').join('')+'</div>';
+}
+function msCircleMoveTo(px,py){const cv=document.getElementById('ms-cv');if(!cv)return;const r=cv.getBoundingClientRect();const cx=r.width*0.26,cy=r.height*0.52;
+  let th=Math.atan2(cy-py,px-cx);if(th<0)th+=2*Math.PI;MS.circle.th=th;msStore();
+  const sl=document.querySelector('#ms-list input[type=range]');if(sl)sl.value=th;const tv=document.getElementById('ms-thv');if(tv)tv.textContent=msF(th,2)+' rad';
+  msCircleInfo();msReq()}
+function msCircleDown(px,py){if(MS.mode!=='circle')return false;const cv=document.getElementById('ms-cv');if(!cv)return false;const r=cv.getBoundingClientRect();
+  const cx=r.width*0.26,cy=r.height*0.52,rad=Math.min(r.width*0.24,r.height*0.42);
+  if(Math.hypot(px-cx,py-cy)<rad*1.3){msCircleDrag=true;msCircleMoveTo(px,py);return true}return false}
+function msCircleMove(px,py){if(msCircleDrag)msCircleMoveTo(px,py)}
+function msCircleDraw(){
+  const cv=document.getElementById('ms-cv');if(!cv)return;const{c,w,h}=msFit(cv),C=msCol();
+  c.fillStyle=C.bg;c.fillRect(0,0,w,h);
+  const th=MS.circle.th,r=Math.min(w*0.24,h*0.4),cx=Math.round(w*0.26),cy=Math.round(h*0.52);
+  const OX=Math.round(w*0.56),GX=Math.max(40,w-OX-16),GY=cy;
+  const dot=(x,y,col,rr)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,rr||4.5,0,7);c.fill();c.strokeStyle=C.bg;c.lineWidth=1.6;c.stroke()};
+  c.strokeStyle=C.line;c.lineWidth=1.2;c.beginPath();c.moveTo(cx-r-10,cy);c.lineTo(cx+r+34,cy);c.moveTo(cx,cy-r-10);c.lineTo(cx,cy+r+10);c.stroke();
+  c.strokeStyle=C.strong;c.lineWidth=2.2;c.beginPath();c.arc(cx,cy,r,0,7);c.stroke();
+  c.font='600 10px system-ui,sans-serif';c.fillStyle=C.mute;c.textAlign='left';c.textBaseline='middle';c.fillText('1',cx+r/2*Math.SQRT1_2+3,cy+r/2*Math.SQRT1_2+8);
+  c.fillText('(1, 0)',cx+r+4,cy-10);
+  const P={x:cx+r*Math.cos(th),y:cy-r*Math.sin(th)};
+  c.strokeStyle=C.text;c.lineWidth=2.2;c.beginPath();c.moveTo(cx,cy);c.lineTo(P.x,P.y);c.stroke();
+  c.strokeStyle=C.accent;c.lineWidth=2.4;c.beginPath();c.arc(cx,cy,26,0,-th,true);c.stroke();
+  c.font='italic 700 14px "Times New Roman",serif';c.fillStyle=C.accent;c.textAlign='center';c.textBaseline='middle';
+  c.fillText('θ',cx+38*Math.cos(th/2||0.02),cy-38*Math.sin(th/2||0.02));
+  const tn=Math.tan(th);
+  if(isFinite(tn)&&Math.abs(tn)<3.2){c.strokeStyle=C.line;c.lineWidth=1.2;c.beginPath();c.moveTo(cx+r-6,cy);c.lineTo(cx+r+18,cy);c.stroke();
+    c.strokeStyle='#e8890c';c.lineWidth=2.4;c.setLineDash([6,4]);c.beginPath();c.moveTo(cx+r,cy);c.lineTo(cx+r,cy-r*tn);c.stroke();c.setLineDash([]);
+    c.fillStyle='#e8890c';c.font='700 12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillText('tan',cx+r+5,cy-r*tn/2)}
+  c.strokeStyle='#e5484d';c.lineWidth=4.2;c.beginPath();c.moveTo(P.x,P.y);c.lineTo(P.x,cy);c.stroke();
+  c.strokeStyle='#22a06b';c.lineWidth=4.2;c.beginPath();c.moveTo(P.x,P.y);c.lineTo(cx,P.y);c.stroke();
+  c.font='700 12px system-ui,sans-serif';
+  c.fillStyle='#e5484d';c.textAlign='left';c.textBaseline='middle';c.fillText('sin',P.x+5,(P.y+cy)/2);
+  c.fillStyle='#22a06b';c.textAlign='center';c.textBaseline='bottom';c.fillText('cos',(P.x+cx)/2,P.y-4);
+  dot(P.x,P.y,C.text,5);
+  c.font='600 11px system-ui,sans-serif';c.fillStyle=C.text;c.textAlign='left';c.textBaseline='bottom';c.fillText('('+msF(Math.cos(th),2)+', '+msF(Math.sin(th),2)+')',P.x+7,P.y-5);
+  c.strokeStyle=C.line;c.lineWidth=1.2;c.beginPath();c.moveTo(OX,GY-r-14);c.lineTo(OX,GY+r+14);c.moveTo(OX-8,GY);c.lineTo(OX+GX+8,GY);c.stroke();
+  c.font='600 10px system-ui,sans-serif';c.fillStyle=C.mute;c.textAlign='center';c.textBaseline='top';
+  [[0,'0'],[Math.PI/2,'π/2'],[Math.PI,'π'],[3*Math.PI/2,'3π/2'],[2*Math.PI,'2π']].forEach(t=>c.fillText(t[1],OX+GX*t[0]/(2*Math.PI),GY+5));
+  c.textAlign='right';c.textBaseline='middle';c.fillText('1',OX-4,GY-r);c.fillText('−1',OX-4,GY+r);c.fillText('0',OX-4,GY);
+  const curve=(fn,col,dash)=>{c.strokeStyle=col;c.lineWidth=2.2;c.setLineDash(dash||[]);c.beginPath();let pen=false;
+    for(let i=0;i<=240;i++){const t2=2*Math.PI*i/240,v=fn(t2);if(!isFinite(v)||Math.abs(v)>2.6){pen=false;continue}
+      const px=OX+GX*i/240,py=GY-r*v;if(!pen){c.moveTo(px,py);pen=true}else c.lineTo(px,py)}c.stroke();c.setLineDash([])};
+  curve(t=>Math.tan(t),'#e8890c',[5,4]);
+  curve(t=>Math.cos(t),'#22a06b');
+  curve(t=>Math.sin(t),'#e5484d');
+  c.font='700 12px system-ui,sans-serif';c.textAlign='left';c.textBaseline='bottom';
+  c.fillStyle='#e5484d';c.fillText('sin θ',OX+8,GY-r-8);
+  c.fillStyle='#22a06b';c.fillText('cos θ',OX+58,GY-r-8);
+  c.fillStyle='#e8890c';c.fillText('tan θ',OX+116,GY-r-8);
+  const MX=OX+GX*th/(2*Math.PI);
+  c.strokeStyle=C.mute;c.setLineDash([3,4]);c.lineWidth=1.2;c.beginPath();c.moveTo(MX,GY-r-14);c.lineTo(MX,GY+r+14);c.stroke();c.setLineDash([]);
+  dot(MX,GY-r*Math.sin(th),'#e5484d');dot(MX,GY-r*Math.cos(th),'#22a06b');
+  const ci=document.getElementById('ms-coord');if(ci)ci.textContent='円上の点をドラッグして θ を動かす';
+}
+/* ---- 接平面 ---- */
+function msTanF(){try{const s=String(MS.tan3.f||'').trim()||'0';const ast=MSE.parse(msPrep(s));if(ast.k==='rel'||ast.k==='tuple')return null;return MSE.makeFn(ast,['x','y'],msPV)}catch(e){return null}}
+function msTanRows(){
+  const el=document.getElementById('ms-list');if(!el)return;
+  el.innerHTML='<div class="ms-lh">曲面と接平面 <small>点 (a, b) での接平面を表示</small></div>'+
+    '<div class="ms-ode-row"><div class="ms-rin">'+msFieldH('tan3.f',MS.tan3.f,'例: (x^2+y^2)/4 、 sin x cos y')+'</div></div>'+
+    '<div class="ms-ode-row"><span class="ms-ode-eq mx">点 (a, b)</span><div class="ms-ode-iv"><div><label>a</label>'+msFieldH('tan3.a',MS.tan3.a,'0.8')+'</div><div><label>b</label>'+msFieldH('tan3.b',MS.tan3.b,'0.6')+'</div></div></div>'+
+    '<div class="ms-tip">オレンジの四角形が点 (a, b) における接平面。紫の矢印は法線ベクトルです。ドラッグで回転、ピンチで拡大できます。</div>';
+}
+function msTanInfo(){
+  const el=document.getElementById('ms-vinfo');if(!el)return;const f=msTanF();
+  if(!f){el.innerHTML='<div class="ms-vi-empty">z = f(x, y) を入力すると、点 (a, b) での接平面を表示します。</div>';return}
+  const a=+MS.tan3.a,b=+MS.tan3.b,HH=1e-4;
+  const z0=f(a,b),gx=(f(a+HH,b)-f(a-HH,b))/(2*HH),gy=(f(a,b+HH)-f(a,b-HH))/(2*HH);
+  if(!isFinite(z0)||!isFinite(gx)||!isFinite(gy)){el.innerHTML='<div class="ms-vi-empty">点 (a, b) を曲面の近く（有限の値になる範囲）に設定してください。</div>';return}
+  const term=(g,v)=>{if(Math.abs(g)<1e-12)return '';const s=msNum(Math.abs(g));return (g>0?' + ':' − ')+(s==='1'?'':'('+s+')·')+'('+(v==='x'?'x':'y')+' − '+msNum(v==='x'?a:b)+')'};
+  let body='<div class="ms-vi-big">z = '+msNum(z0)+term(gx,'x')+term(gy,'y')+'</div>';
+  body+='<div class="ms-vi-step">∂z/∂x = '+msNum(gx)+'　∂z/∂y = '+msNum(gy)+'</div>';
+  body+='<div class="ms-vi-tag">点 ('+msNum(a)+', '+msNum(b)+', '+msNum(z0)+') を通り、法線ベクトル ('+msNum(-gx)+', '+msNum(-gy)+', 1) に垂直な平面</div>';
+  el.innerHTML='<div class="ms-vi-h">接平面 <small>点 (a, b) を変えると更新</small></div><div class="ms-vi-body mx">'+body+'</div>';
+}
+function msTanSurf(){
+  const cv=document.getElementById('ms-cv');if(!cv)return;const{c,w,h}=msFit(cv),C=msCol(),v3=MS.vt3,R=v3.R,P=msP3(v3,w,h);
+  msFloor3(c,P,R,C,w,h);msAxes3(c,P,R,C);
+  const ci=document.getElementById('ms-coord');const f=msTanF();
+  if(!f){if(ci)ci.textContent='z = f(x, y) を入力してください';return}
+  const N=30,zl=R*2.6;let zmin=1e9,zmax=-1e9;const g=[];
+  for(let j=0;j<=N;j++){g.push([]);for(let i=0;i<=N;i++){const x=-R+2*R*i/N,y=-R+2*R*j/N;let z=f(x,y);if(!isFinite(z)||Math.abs(z)>zl)z=NaN;g[j].push(z);if(isFinite(z)){zmin=Math.min(zmin,z);zmax=Math.max(zmax,z)}}}
+  const quads=[];const rgb=msHex(MS.tan3.color||'#2f7ae5');
+  for(let j=0;j<N;j++)for(let i=0;i<N;i++){const z=[g[j][i],g[j][i+1],g[j+1][i+1],g[j+1][i]];if(z.some(q=>!isFinite(q)))continue;
+    const x0=-R+2*R*i/N,x1=-R+2*R*(i+1)/N,y0=-R+2*R*j/N,y1=-R+2*R*(j+1)/N;
+    const W=[[x0,y0,z[0]],[x1,y0,z[1]],[x1,y1,z[2]],[x0,y1,z[3]]],Pp=W.map(q=>P(q[0],q[1],q[2]));
+    const u=[W[2][0]-W[0][0],W[2][1]-W[0][1],W[2][2]-W[0][2]],vv=[W[3][0]-W[1][0],W[3][1]-W[1][1],W[3][2]-W[1][2]];
+    const nn=[u[1]*vv[2]-u[2]*vv[1],u[2]*vv[0]-u[0]*vv[2],u[0]*vv[1]-u[1]*vv[0]],nl=Math.hypot(...nn)||1;
+    const sh=0.45+0.55*Math.abs((nn[0]*0.35+nn[1]*-0.45+nn[2]*0.82)/nl);
+    const ht=zmax>zmin?((z[0]+z[1]+z[2]+z[3])/4-zmin)/(zmax-zmin):.5;
+    const mix=cc=>Math.round(Math.min(255,(cc*(0.65+0.55*ht)+50*(1-ht))*sh));
+    quads.push({d:(Pp[0][2]+Pp[1][2]+Pp[2][2]+Pp[3][2])/4,p:Pp,f:'rgba('+mix(rgb[0])+','+mix(rgb[1])+','+mix(rgb[2])+',0.9)'})}
+  quads.sort((A,B)=>B.d-A.d);
+  c.lineWidth=.6;c.strokeStyle=C.light?'rgba(0,0,0,.2)':'rgba(255,255,255,.14)';
+  quads.forEach(q=>{c.fillStyle=q.f;c.beginPath();c.moveTo(q.p[0][0],q.p[0][1]);for(let i=1;i<4;i++)c.lineTo(q.p[i][0],q.p[i][1]);c.closePath();c.fill();c.stroke()});
+  const a=+MS.tan3.a,b=+MS.tan3.b,HH=1e-4,z0=f(a,b),gx=(f(a+HH,b)-f(a-HH,b))/(2*HH),gy=(f(a,b+HH)-f(a,b-HH))/(2*HH);
+  if(!isFinite(z0)||!isFinite(gx)||!isFinite(gy)){if(ci)ci.textContent='ドラッグで回転 · 点 (a, b) を曲面の近くに設定';return}
+  const S=1.3,base=[a-S,b-S,z0-gx*S-gy*S];
+  const corners=[base,[base[0]+2*S,base[1],base[2]+gx*2*S],[base[0]+2*S,base[1]+2*S,base[2]+gx*2*S+gy*2*S],[base[0],base[1]+2*S,base[2]+gy*2*S]];
+  const pp=corners.map(q=>P(q[0],q[1],q[2]));
+  c.fillStyle='rgba(232,137,12,.32)';c.strokeStyle='#e8890c';c.lineWidth=1.8;
+  c.beginPath();pp.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fill();c.stroke();
+  const pt=P(a,b,z0),pb=P(a,b,0);
+  c.strokeStyle=C.mute;c.setLineDash([3,4]);c.lineWidth=1;c.beginPath();c.moveTo(pb[0],pb[1]);c.lineTo(pt[0],pt[1]);c.stroke();c.setLineDash([]);
+  const nrm=[-gx,-gy,1],nl2=Math.hypot(...nrm),nt=P(a+nrm[0]/nl2*1.3,b+nrm[1]/nl2*1.3,z0+nrm[2]/nl2*1.3);
+  c.strokeStyle='#9b5de5';c.lineWidth=2.6;c.beginPath();c.moveTo(pt[0],pt[1]);c.lineTo(nt[0],nt[1]);c.stroke();msArrowHead(c,[pt[0],pt[1]],nt,'#9b5de5',9);
+  c.fillStyle='#e5484d';c.beginPath();c.arc(pt[0],pt[1],6,0,7);c.fill();c.strokeStyle=C.bg;c.lineWidth=2;c.stroke();
+  if(ci)ci.textContent='ドラッグで回転 · ピンチで拡大 · 点 (a, b) は下で変更';
 }
 
 /* ===== StudyTime 数学シミュレーター : UI (5) 数式キーボード ===== */
