@@ -1035,7 +1035,7 @@ function loadGameFont(){}
 </style>
 <button class="btn" style="position:relative;width:100%;margin-top:20px;padding:18px 0 16px;border-radius:13px;border:1px solid #ff2f6b;background:radial-gradient(130% 180% at 50% 0%,#2a0713 0%,#12030a 58%,#080104 100%);color:#ffdbe4;font-size:15px;letter-spacing:.24em;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;overflow:hidden;text-shadow:0 0 10px rgba(255,47,107,.85);box-shadow:0 0 0 1px rgba(255,47,107,.25);animation:neonPulse 2.4s ease-in-out infinite" onclick="location.href='over.html'"><span style="position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:repeating-linear-gradient(112deg,rgba(255,47,107,.10) 0 9px,transparent 9px 18px);animation:neonScan 3.6s linear infinite"></span><span style="display:block;font-size:9.5px;letter-spacing:.34em;color:#ff5c86;margin-bottom:6px;text-shadow:0 0 12px rgba(255,47,107,.9)">RESTRICTED MODE</span>STUDY OVER</button>
 
-    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.33 · ローカル保存＋GitHub自動バックアップ</div>
+    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.34 · ローカル保存＋GitHub自動バックアップ</div>
   </div>
 
   <!-- ================= DESIGN ================= -->
@@ -7918,7 +7918,7 @@ function msKbMove(e){
 function msKbUp(e){
   const lp=msKbLP;msKbLP=null;
   if(lp){clearTimeout(lp.t);lp.el.classList.remove('press');
-    if(!lp.fired){msIns(lp.k[1],lp.k[2]);return}
+    if(!lp.fired){msIns(lp.k.length>1?lp.k[1]:lp.k[0],lp.k[2]);return}
     if(msKbHover){const o=msKbHover;msPopPick(o);return}
     return}
   if(msKbPop&&msKbHover){msPopPick(msKbHover)}
@@ -7931,9 +7931,10 @@ function msPopOpen(kb,k){
   let left=r.left-kr.left+r.width/2-pw/2;left=Math.max(6,Math.min(kr.width-pw-6,left));p.style.left=left+'px';p.style.top=(r.top-kr.top-p.offsetHeight-6)+'px';
   p._k=k;msKbPop=p;msKbHover=null;if(navigator.vibrate)try{navigator.vibrate(8)}catch(e){}
 }
-function msPopPick(o){const k=msKbPop&&msKbPop._k;if(!k)return;const i=+o.dataset.i;if(i<0)msIns(k[1],k[2]);else{const a=k[3][i];msIns(a[1],a[2])}msPopClose()}
+function msPopPick(o){const k=msKbPop&&msKbPop._k;if(!k)return;const i=+o.dataset.i;if(i<0)msIns(k.length>1?k[1]:k[0],k[2]);else{const a=k[3][i];msIns(a[1],a[2])}msPopClose()}
 function msPopClose(){if(msKbPop){msKbPop.remove();msKbPop=null}msKbHover=null}
 function msIns(txt,caret){
+  if(txt==null)return;
   const t=msActive;if(!t||!document.body.contains(t))return;
   const s=t.selectionStart!=null?t.selectionStart:t.value.length,e2=t.selectionEnd!=null?t.selectionEnd:s;
   let ins=txt;const sel=t.value.slice(s,e2);
