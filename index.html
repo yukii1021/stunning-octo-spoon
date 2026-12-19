@@ -513,7 +513,17 @@ html.fo-locked,html.fo-locked body{overscroll-behavior:none}
 .gm-mapbox{border:1px solid var(--line);border-radius:14px;background:var(--bg-elev);overflow:hidden}
 .gm-mapbox svg{display:block;width:100%;height:auto}
 .gm-sea{fill:var(--bg-elev-2)}
-.gm-land{stroke:#fff;stroke-width:.6;stroke-linejoin:round;fill:#cfd8e3}
+.gm-land{stroke:#fff;stroke-width:.6;stroke-linejoin:round;fill:#cfd8e3;cursor:pointer}
+.gm-land.sel{stroke:#14507e;stroke-width:1.8}
+.gm-tapinfo{border:1px solid var(--line-strong);border-radius:12px;background:var(--bg-elev);padding:12px 14px;margin:10px 0;box-shadow:var(--shadow)}
+.gm-taph{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.gm-taph b{font-size:17px}
+.gm-tapx{margin-left:auto;border:1px solid var(--line);background:var(--bg-elev-2);color:var(--text-dim);border-radius:8px;width:30px;height:30px;font-size:16px;cursor:pointer;flex:none}
+.gm-tapstats{display:flex;flex-wrap:wrap;gap:4px 16px;padding:5px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.gm-trow{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:13px;line-height:1.6}
+.gm-trow span{flex:0 0 84px;color:#8fa3d0;font-weight:700}
+.gm-trow p{margin:0}
+.gm-tapnone{font-size:12px;color:var(--text-mute);margin:4px 0 0}
 #gm-zoom{transition:transform .45s ease}
 .gm-regions{display:flex;gap:5px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gm-regions::-webkit-scrollbar{display:none}
@@ -1035,7 +1045,7 @@ function loadGameFont(){}
 </style>
 <button class="btn" style="position:relative;width:100%;margin-top:20px;padding:18px 0 16px;border-radius:13px;border:1px solid #ff2f6b;background:radial-gradient(130% 180% at 50% 0%,#2a0713 0%,#12030a 58%,#080104 100%);color:#ffdbe4;font-size:15px;letter-spacing:.24em;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;overflow:hidden;text-shadow:0 0 10px rgba(255,47,107,.85);box-shadow:0 0 0 1px rgba(255,47,107,.25);animation:neonPulse 2.4s ease-in-out infinite" onclick="location.href='over.html'"><span style="position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:repeating-linear-gradient(112deg,rgba(255,47,107,.10) 0 9px,transparent 9px 18px);animation:neonScan 3.6s linear infinite"></span><span style="display:block;font-size:9.5px;letter-spacing:.34em;color:#ff5c86;margin-bottom:6px;text-shadow:0 0 12px rgba(255,47,107,.9)">RESTRICTED MODE</span>STUDY OVER</button>
 
-    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.36 · ローカル保存＋GitHub自動バックアップ</div>
+    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.37 · ローカル保存＋GitHub自動バックアップ</div>
   </div>
 
   <!-- ================= DESIGN ================= -->
@@ -3295,6 +3305,7 @@ return '<section class="geo-atlas geo-gmap" aria-label="WORLD MAP"><h1>WORLD MAP
 +'<div class="gm-trade" id="gm-trade" style="display:'+(wmTop==="stats"?"flex":"none")+'"></div>'
 +'<div class="gm-info" id="gm-info" style="display:'+(wmTop==="stats"?"block":"none")+'"></div>'
 +'<div class="gm-mapbox"><svg id="gm-svg" viewBox="0 0 1000 500" role="img" aria-label="世界地図"></svg></div>'
++'<div class="gm-tapinfo" id="gm-tapinfo" style="display:none"></div>'
 +'<div class="gm-legend" id="gm-legend"></div>'
 +'<div class="gm-regions" id="gm-regions" style="display:'+(wmTop==="stats"?"flex":"none")+'"></div>'
 +'<div class="gm-rank" id="gm-rank" style="display:'+(wmTop==="stats"?"block":"none")+'"></div>'
@@ -3304,8 +3315,22 @@ const svg=document.getElementById("gm-svg");if(!svg)return;
 const g=GEO_BUNDLE.geo;let paths="";
 for(const iso in g.c)paths+='<path d="'+g.c[iso].d+'" data-iso="'+iso+'" class="gm-land"></path>';
 svg.innerHTML='<rect x="0" y="0" width="'+g.w+'" height="'+g.h+'" class="gm-sea"></rect><g id="gm-zoom" style="transform-origin:0 0"><g id="gm-fills">'+paths+'</g><g id="gm-circles"></g><g id="gm-marks"></g></g>';
-geoMapUpdate();
+geoMapUpdate();gmTapBind();
 }
+function gmTapBind(){const svg=document.getElementById("gm-svg");if(!svg||svg._tap)return;svg._tap=1;svg.addEventListener("click",e=>{const p=e.target&&e.target.closest?e.target.closest("path.gm-land"):null;if(p&&p.getAttribute("data-iso"))gmTapInfo(p.getAttribute("data-iso"))})}
+function gmTapSel(iso){const svg=document.getElementById("gm-svg");if(!svg)return;svg.querySelectorAll("path.gm-land.sel").forEach(p=>p.classList.remove("sel"));if(iso){const p=svg.querySelector('path.gm-land[data-iso="'+iso+'"]');if(p)p.classList.add("sel")}}
+function gmTapClose(){const el=document.getElementById("gm-tapinfo");if(el)el.style.display="none";gmTapSel(null)}
+function gmTapInfo(iso){const g=GEO_BUNDLE.geo,c=g.c[iso],el=document.getElementById("gm-tapinfo");if(!el||!c)return;gmTapSel(iso);const d=WM_COUNTRY[iso],ind=GEO_BUNDLE.ind;
+let st="";
+if(ind.pop&&ind.pop.d&&ind.pop.d[iso]!=null)st+='<div class="gm-trow"><span>人口</span><b>'+geoFmt(ind.pop.d[iso],"人")+"</b></div>";
+if(ind.gdp&&ind.gdp.d&&ind.gdp.d[iso]!=null)st+='<div class="gm-trow"><span>GDP</span><b>'+geoFmt(ind.gdp.d[iso],"米ドル")+"</b></div>";
+if(ind.gni&&ind.gni.d&&ind.gni.d[iso]!=null)st+='<div class="gm-trow"><span>GNI</span><b>'+geoFmt(ind.gni.d[iso],"米ドル")+"</b></div>";
+if(ind.area&&ind.area.d&&ind.area.d[iso]!=null)st+='<div class="gm-trow"><span>面積</span><b>'+geoFmt(ind.area.d[iso],"km2")+"</b></div>";
+let body="";
+if(d)for(const r of [["特徴",d.f],["農林水産業",d.a],["工業",d.i],["経済",d.e],["特産品",d.s]])if(r[1])body+='<div class="gm-trow"><span>'+r[0]+'</span><p>'+wmEsc2(r[1])+"</p></div>";
+const reg=g.region&&g.region[iso];
+el.innerHTML='<div class="gm-taph"><b>'+wmEsc2(c.n||iso)+'</b>'+(reg?'<span class="wm-k">'+wmEsc2(reg)+'</span>':'')+'<button class="gm-tapx" onclick="gmTapClose()" aria-label="閉じる">×</button></div>'+(st?'<div class="gm-tapstats">'+st+'</div>':'')+(body?body:((d||st)?'':'<p class="gm-tapnone">この国の詳しいメモはまだありません。上の検索で国名を調べると追加情報が出ます。</p>'));
+el.style.display="block"}
 function gmSet(k,v){if(k==="cat"){const ids=GEO_CAT_IND[v].filter(x=>GEO_BUNDLE.ind[x]);if(ids.indexOf(geoMapState.ind)<0)geoMapState.ind=ids[0]}else geoMapState[k]=v;if(k==="cat"||k==="ind"){const ni=GEO_BUNDLE.ind[geoMapState.ind];if(!(ni&&(ni.exp||ni.imp)))geoMapState.trade="prod"}geoMapUpdate()}
 function geoMapUpdate(){
 const el=id=>document.getElementById(id);if(!el("gm-svg"))return;
