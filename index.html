@@ -498,14 +498,14 @@ html.fo-locked,html.fo-locked body{overscroll-behavior:none}
 .gm-cat{flex:none;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg-elev-2);color:var(--text-dim);padding:8px 14px;font-size:13px;min-height:38px;box-shadow:var(--shadow)}
 .gm-cat.on{background:#1a56a8;color:#fff;border-color:#1a56a8;font-weight:700}
 .gm-inds{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.gm-ind{border:1px solid var(--line-strong);border-radius:10px;background:var(--bg-elev-2);color:var(--text-dim);padding:7px 11px;font-size:13px;min-height:36px;box-shadow:var(--shadow)}
-.gm-ind.on{background:#1a56a8;color:#fff;border-color:#1a56a8;font-weight:700}
+.gm-ind{border:1px solid var(--line);border-radius:10px;background:var(--bg-elev-2);padding:7px 11px;font-size:13px;min-height:36px}
+.gm-ind.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 .gm-trade{display:flex;gap:4px;background:var(--bg-elev-2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 10px}
 .gm-trade button{flex:1;min-height:36px;border-radius:9px;font-size:13px;font-weight:600;color:var(--text-dim)}
 .gm-trade button.on{background:var(--bg-elev);color:var(--text);font-weight:700;box-shadow:var(--shadow)}
 .gm-modes{display:flex;gap:4px;background:var(--bg-elev-2);border:1px solid var(--line);border-radius:12px;padding:4px;margin:0 0 10px}
-.gm-modes button{flex:1;min-height:36px;border-radius:9px;font-size:13px;font-weight:600;color:var(--text-dim);border:1px solid transparent}
-.gm-modes button.on{background:#1a56a8;color:#fff;font-weight:700;box-shadow:var(--shadow)}
+.gm-modes button{flex:1;min-height:36px;border-radius:9px;font-size:13px;font-weight:600;color:var(--text-dim)}
+.gm-modes button.on{background:var(--bg-elev);color:var(--text);font-weight:700;box-shadow:var(--shadow)}
 .gm-info{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:2px 0 8px;flex-wrap:wrap}
 .gm-world{font-size:14px}
 .gm-world b{font-size:18px}
@@ -519,16 +519,18 @@ html.fo-locked,html.fo-locked body{overscroll-behavior:none}
 .gm-taph{display:flex;align-items:center;gap:8px;margin-bottom:4px}
 .gm-taph b{font-size:17px}
 .gm-tapx{margin-left:auto;border:1px solid var(--line);background:var(--bg-elev-2);color:var(--text-dim);border-radius:8px;width:30px;height:30px;font-size:16px;cursor:pointer;flex:none}
-.gm-tapstats{display:flex;flex-wrap:wrap;gap:4px 16px;padding:5px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.gm-tapstats{padding:5px 0 8px;border-bottom:1px solid var(--line);margin-bottom:6px}
+.gm-tapstats .gm-trow{flex:0 0 auto;min-width:0;overflow-wrap:normal}
 .gm-trow{display:flex;gap:8px;align-items:baseline;padding:3px 0;font-size:13px;line-height:1.6}
 .gm-trow span{flex:0 0 84px;color:#8fa3d0;font-weight:700}
 .gm-trow p{margin:0}
+.gm-trow b{overflow-wrap:normal;white-space:nowrap}
 .gm-tapnone{font-size:12px;color:var(--text-mute);margin:4px 0 0}
 #gm-zoom{transition:transform .45s ease}
 .gm-regions{display:flex;gap:5px;overflow-x:auto;padding:8px 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .gm-regions::-webkit-scrollbar{display:none}
-.gm-reg{flex:none;border:1px solid var(--line-strong);border-radius:999px;background:var(--bg-elev-2);color:var(--text-dim);padding:6px 12px;font-size:12px;min-height:34px}
-.gm-reg.on{background:#1a56a8;color:#fff;border-color:#1a56a8;font-weight:700}
+.gm-reg{flex:none;border:1px solid var(--line);border-radius:999px;background:var(--bg-elev-2);padding:6px 12px;font-size:12px;min-height:34px}
+.gm-reg.on{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
 .gm-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;color:var(--text-dim);margin:8px 0;align-items:center}
 .gm-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 .gm-lg-note{font-size:12px}
@@ -1045,7 +1047,7 @@ function loadGameFont(){}
 </style>
 <button class="btn" style="position:relative;width:100%;margin-top:20px;padding:18px 0 16px;border-radius:13px;border:1px solid #ff2f6b;background:radial-gradient(130% 180% at 50% 0%,#2a0713 0%,#12030a 58%,#080104 100%);color:#ffdbe4;font-size:15px;letter-spacing:.24em;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;cursor:pointer;overflow:hidden;text-shadow:0 0 10px rgba(255,47,107,.85);box-shadow:0 0 0 1px rgba(255,47,107,.25);animation:neonPulse 2.4s ease-in-out infinite" onclick="location.href='over.html'"><span style="position:absolute;left:0;right:0;top:0;height:26%;pointer-events:none;background:repeating-linear-gradient(112deg,rgba(255,47,107,.10) 0 9px,transparent 9px 18px);animation:neonScan 3.6s linear infinite"></span><span style="display:block;font-size:9.5px;letter-spacing:.34em;color:#ff5c86;margin-bottom:6px;text-shadow:0 0 12px rgba(255,47,107,.9)">RESTRICTED MODE</span>STUDY OVER</button>
 
-    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.37 · ローカル保存＋GitHub自動バックアップ</div>
+    <div class="hint" style="text-align:center;margin-top:16px">StudyTime v3.39 · ローカル保存＋GitHub自動バックアップ</div>
   </div>
 
   <!-- ================= DESIGN ================= -->
